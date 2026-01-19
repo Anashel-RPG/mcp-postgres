@@ -1,0 +1,401 @@
+/**
+ * Chat Pills - Styles for timestamp, conversation, and agent pills
+ *
+ * These styles use CSS variables from chat-variables.css to ensure
+ * consistent theming across different contexts (chat vs modal).
+ *
+ * IMPORTANT: All styles are scoped to .chat-content to prevent
+ * bleeding into modals. Modal-specific styles are under .chat-context--modal.
+ */
+
+/* ==========================================================================
+   Base Pill Styles
+   ========================================================================== */
+
+/* Base styles shared by all pills */
+.chat-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: var(--chat-pill-align, flex-start);
+  text-align: left;
+  padding: var(--chat-pill-padding-y) var(--chat-pill-padding-x);
+  border-radius: var(--chat-pill-radius);
+  font-size: var(--chat-pill-font-size);
+  font-weight: var(--chat-pill-font-weight);
+  letter-spacing: 0.01em;
+  border: 1px solid var(--chat-pill-border);
+  background: var(--chat-pill-bg);
+  color: var(--chat-pill-text);
+  cursor: default;
+  user-select: text;
+  -webkit-user-select: text;
+  transition:
+    opacity var(--chat-pill-transition),
+    background-color var(--chat-pill-transition),
+    border-color var(--chat-pill-transition);
+}
+
+.chat-pill[role="button"] {
+  cursor: pointer;
+}
+
+.chat-pill:hover {
+  background: var(--chat-pill-bg-hover);
+}
+
+.chat-pill:focus-visible {
+  outline: 2px solid rgba(99, 102, 241, 0.7);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Timestamp Pills
+   ========================================================================== */
+
+.chat-pill--timestamp {
+  flex-direction: row;
+  gap: 0.35rem;
+  padding: var(--chat-ts-padding-y) var(--chat-ts-padding-x);
+  border-radius: var(--chat-ts-radius);
+  background: var(--chat-ts-bg);
+  border-color: var(--chat-ts-border);
+  color: var(--chat-ts-text);
+}
+
+.chat-pill--timestamp:hover {
+  background: var(--chat-ts-bg-hover);
+}
+
+/* Simple one-line timestamp (default) */
+.chat-pill__ts-simple {
+  display: var(--chat-date-simple-display, inline);
+  white-space: nowrap;
+}
+
+/* Infographic timestamp (shown in special contexts) */
+.chat-pill__ts-infographic {
+  display: var(--chat-date-display, none);
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Day number (big) */
+.chat-pill__ts-day {
+  font-size: var(--chat-date-day-size);
+  font-weight: var(--chat-date-day-weight);
+  line-height: 1;
+  white-space: nowrap;
+  color: inherit;
+}
+
+/* Detail column (month/year + time) */
+.chat-pill__ts-detail {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.08rem;
+  line-height: 1.15;
+}
+
+.chat-pill__ts-monthyear,
+.chat-pill__ts-time {
+  font-size: var(--chat-date-detail-size);
+  font-weight: var(--chat-date-detail-weight);
+  opacity: var(--chat-date-detail-opacity);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   ID Pills (Conversation & Agent)
+   ========================================================================== */
+
+.chat-pill--id {
+  font-family: var(--font-mono);
+  min-width: 0;
+  max-width: 160px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* When showing a label instead of raw ID */
+.chat-pill--id[data-display] {
+  font-family: var(--font-sans);
+  font-weight: 850;
+  letter-spacing: 0.02em;
+}
+
+/* Conversation pill (indigo tint) */
+.chat-pill--conversation {
+  background: var(--chat-conv-bg);
+  border-color: var(--chat-conv-border);
+  min-width: 138px;
+}
+
+/* Agent pill (emerald tint) */
+.chat-pill--agent {
+  background: var(--chat-agent-bg);
+  border-color: var(--chat-agent-border);
+  min-width: 132px;
+}
+
+/* Dataset reference pills */
+.chat-pill--dataset-table {
+  background: var(--chat-dataset-table-bg);
+  border-color: var(--chat-dataset-table-border);
+  font-family: var(--font-mono);
+  min-width: 0;
+  max-width: none;
+}
+
+.chat-pill--dataset-column {
+  background: var(--chat-dataset-column-bg);
+  border-color: var(--chat-dataset-column-border);
+  font-family: var(--font-mono);
+  min-width: 0;
+  max-width: none;
+}
+
+/* Explore CTA pill */
+.chat-pill--explore {
+  background: var(--chat-explore-bg);
+  border-color: var(--chat-explore-border);
+  font-family: var(--font-sans);
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  cursor: default;
+}
+
+/* ==========================================================================
+   Glossary Pills + Instant Hover Tooltip
+   ========================================================================== */
+
+.chat-glossary-pills {
+  animation: chatGlossaryPillsIn 180ms ease-out both;
+}
+
+@keyframes chatGlossaryPillsIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chat-glossary-building {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.18);
+  font-size: 0.78em;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+  animation: chatGlossaryBuildingPulse 900ms ease-in-out infinite;
+}
+
+.chat-context--user .chat-glossary-building {
+  border-color: rgba(15, 23, 42, 0.18);
+  background: rgba(15, 23, 42, 0.05);
+  color: rgba(15, 23, 42, 0.85);
+}
+
+.chat-glossary-building__dots {
+  display: inline-block;
+  width: 1.2em; /* stable width so layout doesn't jump */
+  text-align: left;
+  animation: chatGlossaryDotsOpacity 900ms steps(4, end) infinite;
+}
+
+@keyframes chatGlossaryBuildingPulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+@keyframes chatGlossaryDotsOpacity {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.chat-pill--glossary {
+  cursor: help;
+}
+
+.chat-glossary-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  margin-right: 0.15rem;
+  font-size: 0.72em;
+  font-weight: 900;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  color: var(--chat-pill-text);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.chat-glossary-hover {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Subtle in-text highlight when the term appears in the narrative */
+.chat-glossary-hit {
+  cursor: help;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0 0.08em;
+  border-radius: 4px;
+}
+
+.chat-context--user .chat-glossary-hit {
+  border-bottom-color: rgba(15, 23, 42, 0.45);
+  background: rgba(15, 23, 42, 0.04);
+}
+
+/* Instant tooltip (no native title delay) */
+.chat-glossary-tooltip {
+  position: absolute;
+  z-index: 2147483647; /* ensure above tables/scroll containers/modals */
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(0);
+  opacity: 1; /* tooltip is mounted/unmounted by React; do not hide by default */
+  pointer-events: none;
+  min-width: 220px;
+  max-width: 360px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.96);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 13px; /* bigger than pill text */
+  font-weight: 650;
+  line-height: 1.35;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+  white-space: normal;
+}
+
+.chat-glossary-hover:hover .chat-glossary-tooltip,
+.chat-glossary-hover:focus-within .chat-glossary-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   Context: Narrative Text (paragraphs, lists, blockquotes)
+   Pills are subtle in flowing text to not distract from content
+   ========================================================================== */
+
+.chat-container--narrative .chat-pill--id {
+  opacity: var(--chat-pill-narrative-opacity);
+  min-width: 0;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.chat-container--narrative .chat-pill--id:hover,
+.chat-container--narrative .chat-pill--id:focus-visible {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Context: Table Cells
+   Pills are compact and may be centered
+   ========================================================================== */
+
+.chat-container--table .chat-pill {
+  /* Full opacity in tables */
+  opacity: 1 !important;
+}
+
+.chat-container--table .chat-pill--id {
+  justify-content: var(--chat-pill-align, center);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chat-container--table .chat-pill--timestamp {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* First column: left-aligned */
+.chat-container--first-column .chat-pill {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* Other columns: centered */
+.chat-container--other-column .chat-pill--id {
+  justify-content: center;
+}
+
+/* Table pills normalized height */
+.chat-container--table .chat-pill--timestamp,
+.chat-container--table .chat-pill--id {
+  min-height: 28px;
+  line-height: 1.1;
+  padding: 0.28rem 0.55rem;
+}
+
+/* ==========================================================================
+   Context: Infographic Dates (first column of data tables)
+   Show large day number with compact month/year + time
+   ========================================================================== */
+
+.chat-container--infographic-date .chat-pill__ts-simple {
+  display: none;
+}
+
+.chat-container--infographic-date .chat-pill__ts-infographic {
+  display: inline-flex;
+}
+
+.chat-container--infographic-date .chat-pill--timestamp {
+  font-size: 11px;
+  padding: 0.28rem 0.55rem;
+}
+
+/* ==========================================================================
+   Context: Modal
+   Pills always at full opacity, uses modal color scheme
+   ========================================================================== */
+
+.chat-context--modal .chat-pill--id {
+  opacity: 1 !important;
+}
+
+.chat-context--modal .chat-pill {
+  /* Reset any narrative opacity */
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Light Mode Warm Hover (for user bubble pills)
+   ========================================================================== */
+
+.chat-context--user .chat-pill--agent:hover,
+.chat-context--user .chat-pill--conversation:hover {
+  background: var(--chat-pill-warm-bg, rgba(254, 249, 195, 0.95));
+  border-color: var(--chat-pill-warm-border, rgba(245, 158, 11, 0.35));
+}
+
+.chat-context--user .chat-pill--agent:focus-visible,
+.chat-context--user .chat-pill--conversation:focus-visible {
+  outline-color: rgba(245, 158, 11, 0.55);
+}

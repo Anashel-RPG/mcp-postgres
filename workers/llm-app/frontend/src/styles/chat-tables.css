@@ -1,0 +1,407 @@
+/**
+ * Chat Tables - Styles for markdown tables in chat
+ *
+ * This module provides intelligent table styling that adapts to content.
+ * Column widths and alignment are determined by the ContentAnalyzer,
+ * and CSS custom properties control the actual styling.
+ *
+ * IMPORTANT: Scoped to .chat-content for chat tables, .chat-context--modal for modals.
+ */
+
+/* ==========================================================================
+   Table Container
+   ========================================================================== */
+
+.chat-table-wrap {
+  width: 100%;
+  margin: 0.75rem 0;
+  position: relative;
+  min-width: 0; /* allow shrink inside flex layouts */
+}
+
+.chat-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-width: 0; /* critical: allow scroll container to shrink instead of forcing overflow */
+}
+
+/* ==========================================================================
+   Base Table Styles
+   ========================================================================== */
+
+.chat-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   Cell Content Wrapper (System-level overflow control)
+   Prevents text from visually bleeding outside the table while preserving
+   normal table semantics (we still render <table>/<td>/<th>).
+   ========================================================================== */
+
+.chat-table-cell {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden; /* hard stop: never paint outside cell bounds */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: inherit; /* respect column rules (nowrap vs normal) */
+}
+
+/* Allow glossary hover tooltips to render in flexible text columns (prevents clipping). */
+.chat-table [data-col-type="text"] .chat-table-cell {
+  overflow: visible;
+}
+
+/* If a column is configured as nowrap, clip with ellipsis rather than bleeding */
+.chat-table [data-col-type="id"] .chat-table-cell,
+.chat-table [data-col-type="number"] .chat-table-cell,
+.chat-table [data-col-type="status"] .chat-table-cell,
+.chat-table [data-col-type="action"] .chat-table-cell,
+.chat-table [data-col-type="name"] .chat-table-cell {
+  text-overflow: ellipsis;
+}
+
+/* Default table layout - auto for content-aware sizing */
+.chat-table--auto {
+  table-layout: auto;
+}
+
+/* Fixed layout for consistent columns */
+.chat-table--fixed {
+  table-layout: fixed;
+}
+
+/* Hybrid layout - some fixed, some auto */
+.chat-table--hybrid {
+  table-layout: auto;
+}
+
+/* ==========================================================================
+   Cell Styles
+   ========================================================================== */
+
+.chat-table th,
+.chat-table td {
+  border: 1px solid var(--chat-table-border);
+  padding: var(--chat-table-cell-padding-y) var(--chat-table-cell-padding-x);
+  vertical-align: middle;
+  color: var(--chat-table-text);
+}
+
+.chat-table thead th {
+  font-weight: 700;
+  background: var(--chat-table-header-bg);
+  color: var(--chat-table-header-text);
+}
+
+.chat-table tbody tr:nth-child(even) td {
+  background: var(--chat-table-row-even);
+}
+
+.chat-table tbody tr:hover td {
+  background: var(--chat-table-row-hover);
+}
+
+/* ==========================================================================
+   Data Tables (4+ columns)
+   Compact styling for dense data
+   ========================================================================== */
+
+.chat-table--data th,
+.chat-table--data td {
+  padding: var(--chat-table-compact-padding-y) var(--chat-table-compact-padding-x);
+  font-size: var(--chat-table-compact-font-size);
+  line-height: 1.25;
+}
+
+/* ==========================================================================
+   Column Type Modifiers
+   Applied via data attributes or classes based on ContentAnalyzer output
+   ========================================================================== */
+
+/* Date column */
+.chat-table [data-col-type="date"] {
+  white-space: normal;
+  min-width: 140px;
+  max-width: 220px;
+}
+
+/* ID column */
+.chat-table [data-col-type="id"] {
+  white-space: nowrap;
+  min-width: 130px;
+  max-width: 180px;
+}
+
+/* Number column */
+.chat-table [data-col-type="number"] {
+  white-space: nowrap;
+  text-align: right;
+  min-width: 60px;
+  max-width: 100px;
+}
+
+/* Status column */
+.chat-table [data-col-type="status"] {
+  white-space: nowrap;
+  text-align: center;
+  min-width: 70px;
+  max-width: 100px;
+}
+
+/* Action column */
+.chat-table [data-col-type="action"] {
+  white-space: nowrap;
+  text-align: center;
+  min-width: 80px;
+  max-width: 120px;
+}
+
+/* Name column */
+.chat-table [data-col-type="name"] {
+  white-space: nowrap;
+  min-width: 80px;
+  max-width: 200px;
+}
+
+/* Text column (flexible) */
+.chat-table [data-col-type="text"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   First Column Special Treatment
+   First column is always left-aligned and can have special display
+   ========================================================================== */
+
+.chat-table td:first-child,
+.chat-table th:first-child {
+  text-align: left;
+}
+
+/* When first column has infographic dates */
+.chat-table--infographic-first td:first-child {
+  min-width: 150px;
+  width: clamp(150px, 22%, 240px);
+}
+
+/* ==========================================================================
+   Specific Column Count Layouts
+   Fallback for tables when ContentAnalyzer doesn't run
+   ========================================================================== */
+
+/* 4-column tables (Agent list) */
+.chat-table[data-cols="4"] {
+  table-layout: auto;
+}
+
+.chat-table[data-cols="4"] th:nth-child(1),
+.chat-table[data-cols="4"] td:nth-child(1) {
+  white-space: nowrap;
+}
+
+.chat-table[data-cols="4"] th:nth-child(2),
+.chat-table[data-cols="4"] td:nth-child(2) {
+  white-space: nowrap;
+}
+
+.chat-table[data-cols="4"] th:nth-child(3),
+.chat-table[data-cols="4"] td:nth-child(3) {
+  white-space: nowrap;
+}
+
+.chat-table[data-cols="4"] th:nth-child(4),
+.chat-table[data-cols="4"] td:nth-child(4) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 6-column tables (Conversation list) */
+.chat-table[data-cols="6"] {
+  min-width: 0;
+}
+
+.chat-table[data-cols="6"] th:nth-child(1),
+.chat-table[data-cols="6"] td:nth-child(1) {
+  width: clamp(150px, 18%, 220px);
+  white-space: normal;
+}
+
+.chat-table[data-cols="6"] th:nth-child(2),
+.chat-table[data-cols="6"] td:nth-child(2) {
+  width: clamp(130px, 16%, 190px);
+  white-space: nowrap;
+}
+
+.chat-table[data-cols="6"] th:nth-child(3),
+.chat-table[data-cols="6"] td:nth-child(3) {
+  width: auto;
+  white-space: normal;
+}
+
+.chat-table[data-cols="6"] th:nth-child(4),
+.chat-table[data-cols="6"] td:nth-child(4) {
+  width: 88px;
+  white-space: nowrap;
+}
+
+.chat-table[data-cols="6"] th:nth-child(5),
+.chat-table[data-cols="6"] td:nth-child(5) {
+  width: 64px;
+  white-space: nowrap;
+}
+
+.chat-table[data-cols="6"] th:nth-child(6),
+.chat-table[data-cols="6"] td:nth-child(6) {
+  width: 92px;
+  white-space: nowrap;
+}
+
+/* 7-column tables */
+.chat-table[data-cols="7"] {
+  min-width: 0;
+}
+
+.chat-table[data-cols="7"] th:nth-child(1),
+.chat-table[data-cols="7"] td:nth-child(1) {
+  width: clamp(150px, 16%, 220px);
+  white-space: normal;
+}
+
+.chat-table[data-cols="7"] th:nth-child(2),
+.chat-table[data-cols="7"] td:nth-child(2) {
+  width: clamp(120px, 14%, 180px);
+  white-space: nowrap;
+}
+
+.chat-table[data-cols="7"] th:nth-child(3),
+.chat-table[data-cols="7"] td:nth-child(3) {
+  width: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.chat-table[data-cols="7"] th:nth-child(4),
+.chat-table[data-cols="7"] td:nth-child(4) {
+  width: 88px;
+  white-space: nowrap;
+}
+
+.chat-table[data-cols="7"] th:nth-child(5),
+.chat-table[data-cols="7"] td:nth-child(5) {
+  width: 64px;
+  white-space: nowrap;
+}
+
+.chat-table[data-cols="7"] th:nth-child(6),
+.chat-table[data-cols="7"] td:nth-child(6) {
+  width: 92px;
+  white-space: nowrap;
+}
+
+.chat-table[data-cols="7"] th:nth-child(7),
+.chat-table[data-cols="7"] td:nth-child(7) {
+  width: 92px;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Table Collapse/Expand UI
+   ========================================================================== */
+
+.chat-table-collapsed .chat-table-scroll {
+  padding-bottom: 32px;
+  -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+}
+
+.chat-table-more-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.chat-table-more-overlay::before {
+  content: '';
+  flex: 0 0 20px;
+  height: 1px;
+  background: var(--chat-divider);
+  opacity: 0.6;
+}
+
+.chat-table-more-overlay::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--chat-divider);
+  opacity: 0.6;
+}
+
+.chat-table-more-pill {
+  pointer-events: auto;
+  border: none;
+  background: transparent;
+  color: var(--chat-text-primary);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  padding: 0.42rem 0.8rem;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity var(--chat-pill-transition);
+}
+
+.chat-table-more-pill:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Modal Table Styles
+   Separate context to prevent bleeding
+   ========================================================================== */
+
+.chat-context--modal .chat-table th,
+.chat-context--modal .chat-table td {
+  border-color: var(--chat-table-border);
+  color: var(--chat-table-text);
+}
+
+.chat-context--modal .chat-table thead th {
+  background: var(--chat-table-header-bg);
+  color: var(--chat-table-header-text);
+}
+
+.chat-context--modal .chat-table tbody tr:nth-child(even) td {
+  background: var(--chat-table-row-even);
+}
+
+.chat-context--modal .chat-table tbody tr:hover td {
+  background: var(--chat-table-row-hover);
+}
+
+/* Modal compact mode */
+.chat-context--modal.chat-table-compact .chat-table th,
+.chat-context--modal.chat-table-compact .chat-table td {
+  padding: 0.32rem 0.45rem;
+  font-size: 0.72rem;
+  line-height: 1.15;
+}
+
+.chat-context--modal.chat-table-compact .chat-pill {
+  font-size: 0.72rem;
+}

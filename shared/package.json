@@ -1,0 +1,24 @@
+{
+  "name": "@mcp-postgres/shared",
+  "version": "1.0.0",
+  "private": true,
+  "main": "telemetry/index.ts",
+  "types": "telemetry/index.ts",
+  "exports": {
+    "./telemetry": {
+      "types": "./telemetry/index.ts",
+      "default": "./telemetry/index.ts"
+    },
+    "./telemetry/health": {
+      "types": "./telemetry/health.ts",
+      "default": "./telemetry/health.ts"
+    },
+    "./telemetry/middleware": {
+      "types": "./telemetry/middleware.ts",
+      "default": "./telemetry/middleware.ts"
+    }
+  },
+  "peerDependencies": {
+    "hono": "^4.6.0"
+  }
+}

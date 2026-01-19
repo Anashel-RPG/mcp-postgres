@@ -1,0 +1,58 @@
+/**
+ * Chat Render System - Main CSS entry point
+ *
+ * This file imports all the modular CSS for the chat rendering system.
+ * Import this single file to get all chat styling with proper separation.
+ *
+ * Architecture:
+ * - chat-variables.css: CSS custom properties for theming
+ * - chat-content.css: Core content styles (paragraphs, lists, headings)
+ * - chat-pills.css: Pill styles (timestamp, conversation, agent)
+ * - chat-tables.css: Table styles with intelligent sizing
+ *
+ * Context Classes:
+ * - .chat-context--assistant: White text on dark/gradient background
+ * - .chat-context--user: Dark text on light background
+ * - .chat-context--modal: Modal context (always full opacity pills)
+ *
+ * Container Classes:
+ * - .chat-container--narrative: Flowing text (p, ul, ol, blockquote)
+ * - .chat-container--table: Inside a table
+ * - .chat-container--first-column: First column of a table
+ * - .chat-container--other-column: Non-first columns
+ * - .chat-container--infographic-date: Show dates as infographic
+ * - .chat-container--simple-date: Show dates as simple line
+ */
+
+@import './chat-variables.css';
+@import './chat-content.css';
+@import './chat-pills.css';
+@import './chat-tables.css';
+
+/* ==========================================================================
+   Legacy Compatibility Layer
+   Maps old class names to new system during migration
+   ========================================================================== */
+
+/* Map .message-content to new system */
+.message-content {
+  /* Inherits from .chat-content */
+}
+
+.message-content--assistant {
+  /* Maps to .chat-context--assistant */
+}
+
+.message-content--user {
+  /* Maps to .chat-context--user */
+}
+
+/* Map old pill classes */
+.ts-tag { /* Maps to .chat-pill.chat-pill--timestamp */ }
+.id-tag { /* Maps to .chat-pill.chat-pill--id */ }
+.conv-tag { /* Maps to .chat-pill--conversation */ }
+.agent-tag { /* Maps to .chat-pill--agent */ }
+
+/* Map old table classes */
+.md-table-wrap { /* Maps to .chat-table-wrap */ }
+.md-table { /* Maps to .chat-table */ }

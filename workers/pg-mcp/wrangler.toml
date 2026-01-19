@@ -1,0 +1,89 @@
+name = "pg-mcp"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = true
+
+# Observability (Cloudflare Logs + Traces)
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+
+# Bundler configuration for shared library
+[build]
+command = ""
+
+[alias]
+"@shared" = "../../shared"
+
+# Hyperdrive binding
+# Create your Hyperdrive config: npx wrangler hyperdrive create my-hyperdrive --connection-string="postgres://..."
+# Then update the ID below with your Hyperdrive ID
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "YOUR_HYPERDRIVE_ID"
+
+# Durable Objects for dataset handles
+[[durable_objects.bindings]]
+name = "DATASET_STORE"
+class_name = "DatasetStore"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["DatasetStore"]
+
+[vars]
+# API Key Setup Status
+# Set to "true" to regenerate secrets on next npm run setup:secrets
+# Set to "false" after secrets are configured (setup script updates this automatically)
+SETUP_SECRETS_REQUIRED = "false"
+
+# Security: fail-closed by default.
+# If MCP_API_KEY is missing, pg-mcp will reject all requests unless you explicitly set:
+# This is intended ONLY for local development. NEVER SET THIS TO TRUE UNLESS YOU WANT TO GET RID OF ALL SECURITY
+# You can trash me on reddit for even adding this options
+ALLOW_UNAUTHENTICATED = "false"
+
+# CORS hardening
+# - CORS_ALLOWED_ORIGINS: comma-separated list of additional allowed browser origins (same-origin is always allowed).
+# - CORS_ALLOW_LOCALHOST: set to "true" for local development testing.
+CORS_ALLOWED_ORIGINS = ""
+CORS_ALLOW_LOCALHOST = "false"
+
+# Debug endpoints (off by default; enable only in dev/staging)
+ENABLE_DEBUG_ENDPOINTS = "false"
+
+# Allowlisted schema.table sources (comma-separated).
+# - Example: "public.orders,public.customers,analytics.events"
+# - If empty, ALL sources are allowed (development-friendly).
+ALLOWED_SOURCES = ""
+
+# Schemas to hide by default when ALLOWED_SOURCES is empty.
+# This prevents Cursor/LLMs from getting spammed with Supabase/system tables.
+# Set to "" to disable, or add/remove schemas as needed.
+EXCLUDED_SCHEMAS = "auth,realtime,storage,vault,extensions"
+# Default row limits
+# These caps protect you from accidentally pulling huge datasets via LLM prompts.
+# Set any of them to "0" to remove the cap (not recommended for large DBs).
+MAX_PREVIEW_ROWS = "25"
+MAX_PIVOT_ROWS = "100"
+MAX_VIEW_ROWS = "200"
+MAX_GET_ROWS = "50"
+
+# Postgres client timeouts (milliseconds)
+# - Lower PG_QUERY_TIMEOUT_MS avoids misleading "exact 60s" stalls on stale/broken connections.
+# - These are client-side timeouts; pg-mcp will retry once on transient timeout errors.
+# Default: 60s. Long enough for most pivots, short enough to keep the UX snappy.
+# If you need more for specific calls, use pivot.query_timeout_ms (capped) rather than raising the global default.
+PG_QUERY_TIMEOUT_MS = "60000"
+PG_CONNECT_TIMEOUT_MS = "30000"
+# Proactively recycle idle pools to avoid stale Hyperdrive/proxy sockets hanging on first query.
+# For demo/interactive workloads, this trades a small reconnect cost for much better reliability.
+PG_POOL_MAX_IDLE_MS = "20000"
+# Use short-lived clients (no pooling) by default for edge stability.
+PG_USE_POOL = "false"

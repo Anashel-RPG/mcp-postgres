@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "pg-mcp": {
+      "url": "https://pg-mcp.YOUR-SUBDOMAIN.workers.dev/rpc",
+      "headers": {
+        "X-API-Key": "YOUR_MCP_API_KEY"
+      }
+    }
+  }
+}

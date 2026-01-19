@@ -1,0 +1,43 @@
+{
+  "id": "mcp-postgres-env",
+  "name": "MCP Postgres",
+  "values": [
+    {
+      "key": "llm_app_url",
+      "value": "https://llm-app.YOUR-SUBDOMAIN.workers.dev",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "pg_mcp_url",
+      "value": "https://pg-mcp.YOUR-SUBDOMAIN.workers.dev",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "mcp_api_key",
+      "value": "YOUR_MCP_API_KEY",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "totp_code",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "session_cookie",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "dataset_id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

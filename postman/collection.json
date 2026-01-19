@@ -1,0 +1,1304 @@
+{
+  "info": {
+    "_postman_id": "mcp-postgres-collection",
+    "name": "MCP Postgres",
+    "description": "Complete API collection for testing the MCP Postgres data analysis application.\n\n## Getting Started\n\n1. Import this collection into Postman\n2. Import the environment file and configure:\n   - `llm_app_url` - Your deployed LLM App Worker URL\n   - `pg_mcp_url` - Your deployed pg-mcp Worker URL\n   - `mcp_api_key` - Your MCP API key\n3. Run the Health Checks first to verify connectivity\n4. Use the Setup flow for first-time authentication setup\n5. Login and explore the data tools\n\n## Trace IDs\n\nAll responses include a `traceId` field (and `X-Trace-Id` header) that you can use for debugging in Cloudflare's observability dashboard.\n\n## Support\n\nSee the project README for detailed documentation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Access Policy",
+      "description": "Test public mode access policy, exchange limits, and CTA responses",
+      "item": [
+        {
+          "name": "Get Public Mode Config",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns mode info', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('mode');",
+                  "    console.log('Mode:', json.mode);",
+                  "    console.log('Enabled:', json.enabled);",
+                  "    if (json.mode === 'public') {",
+                  "        pm.expect(json).to.have.property('perUserExchangeLimit');",
+                  "        pm.expect(json).to.have.property('dailyExchangeLimit');",
+                  "        console.log('Per-user limit:', json.perUserExchangeLimit);",
+                  "        console.log('Daily limit:', json.dailyExchangeLimit);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{llm_app_url}}/api/public/config",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "public", "config"]
+            },
+            "description": "Get public mode configuration including exchange limits"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Public Session Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns session status', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('authenticated');",
+                  "    pm.expect(json).to.have.property('mode');",
+                  "    if (json.code) {",
+                  "        console.log('Access code:', json.code);",
+                  "    }",
+                  "    if (json.exchangesUsed !== undefined) {",
+                  "        console.log('Exchanges used:', json.exchangesUsed);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "{{public_session_cookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{llm_app_url}}/api/public/session",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "public", "session"]
+            },
+            "description": "Get public session status including exchange usage"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Public Session (Mock)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Response received', function () {",
+                  "    // This will fail without a valid Turnstile token",
+                  "    // but demonstrates the API contract",
+                  "    const json = pm.response.json();",
+                  "    if (json.success) {",
+                  "        console.log('Session created!');",
+                  "        pm.environment.set('public_session_cookie', 'public_session=' + json.sessionId);",
+                  "    } else {",
+                  "        console.log('Expected failure (need real Turnstile token):', json.error || json.code);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"turnstileToken\": \"test-token\",\n    \"termsAccepted\": true,\n    \"profile\": {\n        \"mcp_familiarity\": \"intermediate\",\n        \"dataset_familiarity\": \"some\",\n        \"use_case\": \"evaluate\"\n    }\n}"
+            },
+            "url": {
+              "raw": "{{llm_app_url}}/api/public/session",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "public", "session"]
+            },
+            "description": "Create a public session (requires valid Turnstile token in production)"
+          },
+          "response": []
+        },
+        {
+          "name": "Test Access Denied Response (No Session)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns access denied with code', function () {",
+                  "    const json = pm.response.json();",
+                  "    // In public mode without session, should get AUTH_REQUIRED",
+                  "    // In private mode without session, should get AUTH_REQUIRED or SETUP_REQUIRED",
+                  "    if (json.code) {",
+                  "        pm.expect(['AUTH_REQUIRED', 'SETUP_REQUIRED', 'LOCKDOWN_ACTIVE']).to.include(json.code);",
+                  "        console.log('Access code:', json.code);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{llm_app_url}}/api/tools",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "tools"]
+            },
+            "description": "Test that protected endpoints return policy codes when access is denied"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health Checks",
+      "description": "Verify system health and connectivity",
+      "item": [
+        {
+          "name": "LLM App - Basic Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 503', function () {",
+                  "    pm.expect([200, 503]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "pm.test('Has valid health status', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(['healthy', 'degraded', 'unhealthy']).to.include(json.status);",
+                  "});",
+                  "",
+                  "pm.test('Has traceId for debugging', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.traceId).to.be.a('string');",
+                  "    console.log('Trace ID:', json.traceId);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{llm_app_url}}/api/health",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Quick health check for LLM App worker"
+          },
+          "response": []
+        },
+        {
+          "name": "LLM App - Detailed Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 503', function () {",
+                  "    pm.expect([200, 503]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "pm.test('Has checks object', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.checks).to.be.an('object');",
+                  "});",
+                  "",
+                  "pm.test('Shows pg-mcp connectivity', function () {",
+                  "    const json = pm.response.json();",
+                  "    if (json.checks && json.checks.pgMcp) {",
+                  "        console.log('pg-mcp status:', json.checks.pgMcp.status);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{llm_app_url}}/api/health?details=true",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "health"],
+              "query": [
+                {
+                  "key": "details",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "Detailed health check with component-level status"
+          },
+          "response": []
+        },
+        {
+          "name": "pg-mcp - Basic Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 503', function () {",
+                  "    pm.expect([200, 503]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "pm.test('Has valid health status', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(['healthy', 'degraded', 'unhealthy']).to.include(json.status);",
+                  "});",
+                  "",
+                  "pm.test('Has traceId for debugging', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.traceId).to.be.a('string');",
+                  "    console.log('Trace ID:', json.traceId);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pg_mcp_url}}/health",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["health"]
+            },
+            "description": "Quick health check for pg-mcp worker"
+          },
+          "response": []
+        },
+        {
+          "name": "pg-mcp - Detailed Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 503', function () {",
+                  "    pm.expect([200, 503]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "pm.test('Has checks object', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.checks).to.be.an('object');",
+                  "});",
+                  "",
+                  "pm.test('Shows database connectivity', function () {",
+                  "    const json = pm.response.json();",
+                  "    if (json.checks && json.checks.database) {",
+                  "        console.log('Database status:', json.checks.database.status);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pg_mcp_url}}/health?details=true",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["health"],
+              "query": [
+                {
+                  "key": "details",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "Detailed health check with database and binding status"
+          },
+          "response": []
+        },
+        {
+          "name": "pg-mcp - Version",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns service info', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.service).to.equal('pg-mcp');",
+                  "    pm.expect(json.protocol).to.equal('mcp-1.0');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pg_mcp_url}}/version",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["version"]
+            },
+            "description": "Get pg-mcp version and protocol info"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Debug / Validation",
+      "description": "Debug endpoints for validating platform behavior (requires auth)",
+      "item": [
+        {
+          "name": "pg-mcp - DO Storage Value Test (128KB+)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns bytesStored', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('ok');",
+                  "    pm.expect(json.ok).to.equal(true);",
+                  "    pm.expect(json).to.have.property('result');",
+                  "    pm.expect(json.result).to.have.property('bytesStored');",
+                  "    console.log('bytesRequested:', json.bytesRequested);",
+                  "    console.log('bytesStored:', json.result.bytesStored);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{mcp_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bytes\": 140000\n}"
+            },
+            "url": {
+              "raw": "{{pg_mcp_url}}/debug/storage/value-test",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["debug", "storage", "value-test"]
+            },
+            "description": "Stores a large value in Durable Object storage to validate >128KB behavior."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "description": "Setup and authentication flow",
+      "item": [
+        {
+          "name": "Check Setup Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns setup status', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('setupComplete');",
+                  "    console.log('Setup complete:', json.setupComplete);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{llm_app_url}}/api/setup/status",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "setup", "status"]
+            },
+            "description": "Check if initial TOTP setup has been completed"
+          },
+          "response": []
+        },
+        {
+          "name": "Initialize Setup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns QR code or error', function () {",
+                  "    const json = pm.response.json();",
+                  "    if (pm.response.code === 200) {",
+                  "        pm.expect(json).to.have.property('qrCode');",
+                  "        console.log('Scan the QR code with your authenticator app');",
+                  "    } else if (pm.response.code === 400) {",
+                  "        pm.expect(json.error).to.equal('Setup already complete');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{llm_app_url}}/api/setup/init",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "setup", "init"]
+            },
+            "description": "Initialize TOTP setup - returns QR code for authenticator app"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Setup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Verification completed', function () {",
+                  "    const json = pm.response.json();",
+                  "    if (json.success) {",
+                  "        console.log('Setup verified successfully!');",
+                  "    } else {",
+                  "        console.log('Verification failed:', json.error);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"code\": \"{{totp_code}}\"\n}"
+            },
+            "url": {
+              "raw": "{{llm_app_url}}/api/setup/verify",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "setup", "verify"]
+            },
+            "description": "Verify initial TOTP code to complete setup"
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login response received', function () {",
+                  "    const json = pm.response.json();",
+                  "    if (json.success) {",
+                  "        console.log('Login successful!');",
+                  "        // Extract session cookie",
+                  "        const setCookie = pm.response.headers.get('Set-Cookie');",
+                  "        if (setCookie) {",
+                  "            const match = setCookie.match(/session=([^;]+)/);",
+                  "            if (match) {",
+                  "                pm.environment.set('session_cookie', 'session=' + match[1]);",
+                  "                console.log('Session cookie saved to environment');",
+                  "            }",
+                  "        }",
+                  "    } else {",
+                  "        console.log('Login failed:', json.error);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"code\": \"{{totp_code}}\"\n}"
+            },
+            "url": {
+              "raw": "{{llm_app_url}}/api/auth/login",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login with TOTP code"
+          },
+          "response": []
+        },
+        {
+          "name": "Check Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Session status returned', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('authenticated');",
+                  "    console.log('Authenticated:', json.authenticated);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "{{session_cookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{llm_app_url}}/api/auth/session",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "auth", "session"]
+            },
+            "description": "Check if current session is valid"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Logout successful', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "    pm.environment.set('session_cookie', '');",
+                  "    console.log('Session cleared');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "{{session_cookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{llm_app_url}}/api/auth/logout",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Logout and invalidate session"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "MCP Tools (via pg-mcp)",
+      "description": "Direct MCP JSON-RPC calls to pg-mcp",
+      "item": [
+        {
+          "name": "Initialize",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('MCP initialized', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.result.serverInfo.name).to.equal('pg-mcp');",
+                  "    console.log('Protocol version:', json.result.protocolVersion);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{mcp_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 1,\n    \"method\": \"initialize\"\n}"
+            },
+            "url": {
+              "raw": "{{pg_mcp_url}}/rpc",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["rpc"]
+            },
+            "description": "Initialize MCP connection"
+          },
+          "response": []
+        },
+        {
+          "name": "List Tools",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Tools returned', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.result.tools).to.be.an('array');",
+                  "    console.log('Available tools:', json.result.tools.map(t => t.name).join(', '));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{mcp_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 2,\n    \"method\": \"tools/list\"\n}"
+            },
+            "url": {
+              "raw": "{{pg_mcp_url}}/rpc",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["rpc"]
+            },
+            "description": "List available MCP tools"
+          },
+          "response": []
+        },
+        {
+          "name": "Tool: list_sources",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sources listed', function () {",
+                  "    const json = pm.response.json();",
+                  "    if (json.result && json.result.content) {",
+                  "        const content = JSON.parse(json.result.content[0].text);",
+                  "        console.log('Sources:', content.sources || content);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{mcp_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 3,\n    \"method\": \"tools/call\",\n    \"params\": {\n        \"name\": \"list_sources\",\n        \"arguments\": {}\n    }\n}"
+            },
+            "url": {
+              "raw": "{{pg_mcp_url}}/rpc",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["rpc"]
+            },
+            "description": "List available database tables and views"
+          },
+          "response": []
+        },
+        {
+          "name": "Tool: describe_source",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Source described', function () {",
+                  "    const json = pm.response.json();",
+                  "    if (json.result && json.result.content) {",
+                  "        const content = JSON.parse(json.result.content[0].text);",
+                  "        console.log('Schema:', content);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{mcp_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 4,\n    \"method\": \"tools/call\",\n    \"params\": {\n        \"name\": \"describe_source\",\n        \"arguments\": {\n            \"source\": \"patients\"\n        }\n    }\n}"
+            },
+            "url": {
+              "raw": "{{pg_mcp_url}}/rpc",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["rpc"]
+            },
+            "description": "Get schema details for a table or view"
+          },
+          "response": []
+        },
+        {
+          "name": "Tool: scope",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Dataset created', function () {",
+                  "    const json = pm.response.json();",
+                  "    if (json.result && json.result.content) {",
+                  "        const content = JSON.parse(json.result.content[0].text);",
+                  "        if (content.dataset_id) {",
+                  "            pm.environment.set('dataset_id', content.dataset_id);",
+                  "            console.log('Dataset ID saved:', content.dataset_id);",
+                  "        }",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{mcp_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 5,\n    \"method\": \"tools/call\",\n    \"params\": {\n        \"name\": \"scope\",\n        \"arguments\": {\n            \"source\": \"patients\",\n            \"filters\": []\n        }\n    }\n}"
+            },
+            "url": {
+              "raw": "{{pg_mcp_url}}/rpc",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["rpc"]
+            },
+            "description": "Create a scoped dataset with optional filters"
+          },
+          "response": []
+        },
+        {
+          "name": "Tool: view",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Data viewed', function () {",
+                  "    const json = pm.response.json();",
+                  "    if (json.result && json.result.content) {",
+                  "        const content = JSON.parse(json.result.content[0].text);",
+                  "        console.log('Rows returned:', content.rows?.length || 0);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{mcp_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 6,\n    \"method\": \"tools/call\",\n    \"params\": {\n        \"name\": \"view\",\n        \"arguments\": {\n            \"dataset_id\": \"{{dataset_id}}\",\n            \"limit\": 10\n        }\n    }\n}"
+            },
+            "url": {
+              "raw": "{{pg_mcp_url}}/rpc",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["rpc"]
+            },
+            "description": "View rows from a scoped dataset"
+          },
+          "response": []
+        },
+        {
+          "name": "Tool: pivot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Pivot executed', function () {",
+                  "    const json = pm.response.json();",
+                  "    if (json.result && json.result.content) {",
+                  "        const content = JSON.parse(json.result.content[0].text);",
+                  "        console.log('Pivot results:', content);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{mcp_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 7,\n    \"method\": \"tools/call\",\n    \"params\": {\n        \"name\": \"pivot\",\n        \"arguments\": {\n            \"dataset_id\": \"{{dataset_id}}\",\n            \"group_by\": [\"status\"],\n            \"values\": [\n                {\"field\": \"*\", \"agg\": \"count\"}\n            ]\n        }\n    }\n}"
+            },
+            "url": {
+              "raw": "{{pg_mcp_url}}/rpc",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["rpc"]
+            },
+            "description": "Aggregate data with GROUP BY"
+          },
+          "response": []
+        },
+        {
+          "name": "Ping",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Ping successful', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.result).to.be.an('object');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{mcp_api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"jsonrpc\": \"2.0\",\n    \"id\": 99,\n    \"method\": \"ping\"\n}"
+            },
+            "url": {
+              "raw": "{{pg_mcp_url}}/rpc",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["rpc"]
+            },
+            "description": "Simple ping to test connectivity"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Chat API",
+      "description": "LLM-powered data analysis chat",
+      "item": [
+        {
+          "name": "Get Tools",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Tools returned', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.tools).to.be.an('array');",
+                  "    console.log('Available tools:', json.tools.length);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "{{session_cookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{llm_app_url}}/api/tools",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "tools"]
+            },
+            "description": "Get available MCP tools through LLM app"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Chat History",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Chat history returned', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.messages).to.be.an('array');",
+                  "    console.log('Messages:', json.messages.length);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "{{session_cookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{llm_app_url}}/api/chat/messages",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "chat", "messages"]
+            },
+            "description": "Get chat message history"
+          },
+          "response": []
+        },
+        {
+          "name": "Send Chat Message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Chat response received', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.be.an('object');",
+                  "    console.log('Response:', json.message.content.substring(0, 200) + '...');",
+                  "    console.log('Processing time:', json.message.processingTimeMs, 'ms');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{session_cookie}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"What tables are available?\"\n}"
+            },
+            "url": {
+              "raw": "{{llm_app_url}}/api/chat",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "chat"]
+            },
+            "description": "Send a chat message and get LLM response"
+          },
+          "response": []
+        },
+        {
+          "name": "Clear Chat History",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Chat cleared', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "{{session_cookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{llm_app_url}}/api/chat/messages",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "chat", "messages"]
+            },
+            "description": "Clear all chat history"
+          },
+          "response": []
+        },
+        {
+          "name": "Execute Tool Directly",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Tool executed', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.result).to.exist;",
+                  "    console.log('Result:', json.result);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{session_cookie}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"list_sources\",\n    \"args\": {}\n}"
+            },
+            "url": {
+              "raw": "{{llm_app_url}}/api/tools/execute",
+              "host": ["{{llm_app_url}}"],
+              "path": ["api", "tools", "execute"]
+            },
+            "description": "Execute an MCP tool directly without LLM"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "OpenAI Format API",
+      "description": "OpenAI-compatible tool definitions",
+      "item": [
+        {
+          "name": "Get OpenAI Format Tools",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('OpenAI format tools returned', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.tools).to.be.an('array');",
+                  "    if (json.tools.length > 0) {",
+                  "        pm.expect(json.tools[0].type).to.equal('function');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{mcp_api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{pg_mcp_url}}/tools",
+              "host": ["{{pg_mcp_url}}"],
+              "path": ["tools"]
+            },
+            "description": "Get tools in OpenAI function calling format"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Log request details for debugging",
+          "console.log('Request:', pm.request.method, pm.request.url.toString());"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Log response details for debugging",
+          "if (pm.response.headers.has('X-Trace-Id')) {",
+          "    console.log('Trace ID:', pm.response.headers.get('X-Trace-Id'));",
+          "}",
+          "",
+          "// Check for traceId in body for debugging",
+          "try {",
+          "    const json = pm.response.json();",
+          "    if (json.traceId) {",
+          "        console.log('Body Trace ID:', json.traceId);",
+          "    }",
+          "} catch (e) {",
+          "    // Not JSON, ignore",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "llm_app_url",
+      "value": "https://data-app.your-subdomain.workers.dev",
+      "type": "default"
+    },
+    {
+      "key": "pg_mcp_url",
+      "value": "https://pg-mcp.your-subdomain.workers.dev",
+      "type": "default"
+    }
+  ]
+}

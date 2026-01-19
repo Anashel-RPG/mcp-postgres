@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "minHoldChars": 3,
+  "rules": [
+    "agent_*",
+    "conv_*",
+    "telus",
+    "gmi",
+    "bell",
+    "maskatel",
+    "marco",
+    "pedlex",
+    "francis",
+    "jeremy",
+    "gmi",
+    "mobility",
+    "bcon",
+    "tmne",
+    "cyber",
+    "st‑zotique",
+    "node_*"
+  ]
+}
+
+

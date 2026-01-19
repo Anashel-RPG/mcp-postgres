@@ -1,0 +1,238 @@
+/**
+ * Chat Variables - CSS custom properties for the chat rendering system
+ *
+ * This file defines all the CSS variables used by the chat rendering system.
+ * By using variables, we can:
+ * 1. Easily theme different contexts (chat vs modal)
+ * 2. Override values per container type
+ * 3. Keep styling consistent and maintainable
+ */
+
+/* ==========================================================================
+   Base Variables - Inherit from root
+   ========================================================================== */
+
+:root {
+  /* Pill sizing */
+  --chat-pill-padding-x: 0.5rem;
+  --chat-pill-padding-y: 0.12rem;
+  --chat-pill-radius: 999px;
+  --chat-pill-font-size: 0.78em;
+  --chat-pill-font-weight: 750;
+
+  /* Timestamp pill */
+  --chat-ts-padding-x: 0.55rem;
+  --chat-ts-padding-y: 0.32rem;
+  --chat-ts-radius: 14px;
+
+  /* Infographic date sizing */
+  --chat-date-day-size: 26px;
+  --chat-date-day-weight: 900;
+  --chat-date-detail-size: 10px;
+  --chat-date-detail-weight: 700;
+  --chat-date-detail-opacity: 0.78;
+
+  /* Table sizing */
+  --chat-table-cell-padding-x: 0.6rem;
+  --chat-table-cell-padding-y: 0.5rem;
+  --chat-table-compact-padding-x: 0.5rem;
+  --chat-table-compact-padding-y: 0.42rem;
+  --chat-table-font-size: 0.85rem;
+  --chat-table-compact-font-size: 0.78rem;
+
+  /* Pill opacity in narrative context */
+  --chat-pill-narrative-opacity: 0.4;
+  --chat-pill-table-opacity: 1;
+
+  /* Transition timing */
+  --chat-pill-transition: 160ms ease;
+}
+
+/* ==========================================================================
+   Context: Chat Assistant Bubble (white text on dark/gradient)
+   ========================================================================== */
+
+.chat-context--assistant {
+  /* Text colors */
+  --chat-text-primary: rgba(255, 255, 255, 0.95);
+  --chat-text-secondary: rgba(255, 255, 255, 0.78);
+  --chat-text-muted: rgba(255, 255, 255, 0.6);
+
+  /* Pill colors */
+  --chat-pill-bg: rgba(255, 255, 255, 0.08);
+  --chat-pill-bg-hover: rgba(255, 255, 255, 0.14);
+  --chat-pill-border: rgba(255, 255, 255, 0.18);
+  --chat-pill-text: rgba(255, 255, 255, 0.92);
+
+  /* Timestamp pill */
+  --chat-ts-bg: rgba(255, 255, 255, 0.12);
+  --chat-ts-bg-hover: rgba(255, 255, 255, 0.18);
+  --chat-ts-border: rgba(255, 255, 255, 0.18);
+  --chat-ts-text: rgba(255, 255, 255, 0.95);
+
+  /* Conversation pill (indigo tint) */
+  --chat-conv-bg: rgba(99, 102, 241, 0.16);
+  --chat-conv-border: rgba(99, 102, 241, 0.35);
+
+  /* Agent pill (emerald tint) */
+  --chat-agent-bg: rgba(16, 185, 129, 0.16);
+  --chat-agent-border: rgba(16, 185, 129, 0.35);
+
+  /* Dataset reference pills (teal/sky tint) */
+  --chat-dataset-table-bg: rgba(45, 212, 191, 0.14); /* teal-400 */
+  --chat-dataset-table-border: rgba(45, 212, 191, 0.30);
+  --chat-dataset-column-bg: rgba(56, 189, 248, 0.14); /* sky-400 */
+  --chat-dataset-column-border: rgba(56, 189, 248, 0.30);
+
+  /* Explore CTA pill (amber tint) */
+  --chat-explore-bg: rgba(245, 158, 11, 0.14); /* amber-500 */
+  --chat-explore-border: rgba(245, 158, 11, 0.30);
+
+  /* Table colors */
+  --chat-table-border: rgba(255, 255, 255, 0.14);
+  --chat-table-text: rgba(255, 255, 255, 0.94);
+  --chat-table-header-bg: rgba(0, 0, 0, 0.26);
+  --chat-table-header-text: rgba(255, 255, 255, 0.96);
+  --chat-table-row-even: rgba(0, 0, 0, 0.12);
+  --chat-table-row-hover: rgba(0, 0, 0, 0.20);
+
+  /* Dividers */
+  --chat-divider: rgba(255, 255, 255, 0.18);
+}
+
+/* ==========================================================================
+   Context: Chat User Bubble (dark text on light)
+   ========================================================================== */
+
+.chat-context--user {
+  /* Text colors */
+  --chat-text-primary: rgba(15, 23, 42, 0.95);
+  --chat-text-secondary: rgba(15, 23, 42, 0.78);
+  --chat-text-muted: rgba(15, 23, 42, 0.6);
+
+  /* Pill colors */
+  --chat-pill-bg: rgba(255, 255, 255, 0.90);
+  --chat-pill-bg-hover: rgba(15, 23, 42, 0.06);
+  --chat-pill-border: rgba(15, 23, 42, 0.14);
+  --chat-pill-text: rgba(15, 23, 42, 0.92);
+
+  /* Timestamp pill */
+  --chat-ts-bg: rgba(255, 255, 255, 0.90);
+  --chat-ts-bg-hover: rgba(255, 255, 255, 0.96);
+  --chat-ts-border: rgba(15, 23, 42, 0.14);
+  --chat-ts-text: rgba(15, 23, 42, 0.92);
+
+  /* Conversation pill (indigo tint) */
+  --chat-conv-bg: rgba(255, 255, 255, 0.92);
+  --chat-conv-border: rgba(79, 70, 229, 0.20);
+
+  /* Agent pill (emerald tint) */
+  --chat-agent-bg: rgba(255, 255, 255, 0.92);
+  --chat-agent-border: rgba(16, 185, 129, 0.20);
+
+  /* Dataset reference pills (teal/sky tint) */
+  --chat-dataset-table-bg: rgba(255, 255, 255, 0.92);
+  --chat-dataset-table-border: rgba(45, 212, 191, 0.22);
+  --chat-dataset-column-bg: rgba(255, 255, 255, 0.92);
+  --chat-dataset-column-border: rgba(56, 189, 248, 0.22);
+
+  /* Explore CTA pill (amber tint) */
+  --chat-explore-bg: rgba(254, 249, 195, 0.95);
+  --chat-explore-border: rgba(245, 158, 11, 0.35);
+
+  /* Hover warm treatment */
+  --chat-pill-warm-bg: rgba(254, 249, 195, 0.95);
+  --chat-pill-warm-border: rgba(245, 158, 11, 0.35);
+
+  /* Table colors */
+  --chat-table-border: rgba(17, 24, 39, 0.12);
+  --chat-table-text: rgba(15, 23, 42, 0.92);
+  --chat-table-header-bg: rgba(15, 23, 42, 0.04);
+  --chat-table-header-text: rgba(15, 23, 42, 0.88);
+  --chat-table-row-even: rgba(15, 23, 42, 0.02);
+  --chat-table-row-hover: rgba(99, 102, 241, 0.06);
+
+  /* Dividers */
+  --chat-divider: rgba(31, 41, 55, 0.14);
+}
+
+/* ==========================================================================
+   Context: Modal (always light background in light mode, dark in dark mode)
+   ========================================================================== */
+
+.chat-context--modal {
+  /* Light mode modal defaults */
+  --chat-text-primary: rgba(15, 23, 42, 0.95);
+  --chat-text-secondary: rgba(15, 23, 42, 0.78);
+  --chat-text-muted: rgba(15, 23, 42, 0.6);
+
+  /* Pill colors */
+  --chat-pill-bg: rgba(255, 255, 255, 0.92);
+  --chat-pill-bg-hover: rgba(15, 23, 42, 0.06);
+  --chat-pill-border: rgba(15, 23, 42, 0.14);
+  --chat-pill-text: rgba(15, 23, 42, 0.92);
+
+  /* Table colors */
+  --chat-table-border: rgba(17, 24, 39, 0.10);
+  --chat-table-text: rgba(15, 23, 42, 0.92);
+  --chat-table-header-bg: rgba(15, 23, 42, 0.04);
+  --chat-table-header-text: rgba(15, 23, 42, 0.88);
+  --chat-table-row-even: rgba(15, 23, 42, 0.02);
+  --chat-table-row-hover: rgba(99, 102, 241, 0.06);
+
+  /* Pills are always full opacity in modals */
+  --chat-pill-narrative-opacity: 1;
+}
+
+/* Dark mode modal overrides */
+.dark-mode .chat-context--modal {
+  --chat-text-primary: rgba(248, 250, 252, 0.95);
+  --chat-text-secondary: rgba(248, 250, 252, 0.78);
+  --chat-text-muted: rgba(248, 250, 252, 0.6);
+
+  --chat-pill-bg: rgba(255, 255, 255, 0.10);
+  --chat-pill-bg-hover: rgba(255, 255, 255, 0.15);
+  --chat-pill-border: rgba(255, 255, 255, 0.16);
+  --chat-pill-text: rgba(248, 250, 252, 0.92);
+
+  --chat-table-border: rgba(148, 163, 184, 0.18);
+  --chat-table-text: rgba(248, 250, 252, 0.94);
+  --chat-table-header-bg: rgba(2, 6, 23, 0.55);
+  --chat-table-header-text: rgba(248, 250, 252, 0.96);
+  --chat-table-row-even: rgba(2, 6, 23, 0.24);
+  --chat-table-row-hover: rgba(99, 102, 241, 0.12);
+}
+
+/* ==========================================================================
+   Container Modifiers
+   ========================================================================== */
+
+/* Pills in tables should be compact */
+.chat-container--table {
+  --chat-pill-padding-x: 0.45rem;
+  --chat-pill-padding-y: 0.28rem;
+  --chat-pill-font-size: 0.75em;
+}
+
+/* First column gets special treatment */
+.chat-container--first-column {
+  /* Left-align pills */
+  --chat-pill-align: flex-start;
+}
+
+/* Non-first columns center pills */
+.chat-container--other-column {
+  --chat-pill-align: center;
+}
+
+/* Infographic date display */
+.chat-container--infographic-date {
+  --chat-date-display: flex;
+  --chat-date-simple-display: none;
+}
+
+/* Simple date display (default) */
+.chat-container--simple-date {
+  --chat-date-display: none;
+  --chat-date-simple-display: inline;
+}

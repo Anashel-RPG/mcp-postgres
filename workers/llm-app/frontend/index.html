@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" class="preload">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- SECURITY: Prefer CSP headers at the edge. This meta CSP is a fallback for SPA deployments. -->
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'self';
+               base-uri 'self';
+               object-src 'none';
+               script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com;
+               style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+               font-src 'self' https://fonts.gstatic.com data:;
+               connect-src 'self' https://challenges.cloudflare.com http://localhost:* http://127.0.0.1:*;
+               frame-src https://challenges.cloudflare.com;
+               img-src 'self' data: https:;
+               form-action 'self';" />
+    <meta name="description" content="Chat with your data using AI" />
+    <title>SPARCS Dataset Chat</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html.preload *,
+      html.preload *::before,
+      html.preload *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+      #root { visibility: hidden; }
+      html.app-ready #root { visibility: visible; }
+      html, body { max-width: 100%; overflow-x: clip; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

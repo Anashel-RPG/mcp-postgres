@@ -1,0 +1,38 @@
+{
+  "name": "llm-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev:remote",
+    "dev:remote": "vite --config frontend/vite.config.mts",
+    "dev:local": "node scripts/dev.mjs",
+    "dev:backend": "wrangler dev --config wrangler.toml --port 8787",
+    "dev:frontend": "vite --config frontend/vite.config.mts",
+    "dev:wrangler": "npm run build:frontend && wrangler dev --config wrangler.toml --port 8787",
+    "build": "npm run build:frontend && wrangler deploy --dry-run",
+    "build:frontend": "vite build --config frontend/vite.config.mts",
+    "deploy": "npm run build:frontend && wrangler deploy",
+    "reset": "echo \"Reset: KV removed. To reset setup, delete the data-app Durable Object storage (AUTH_CONFIG) or deploy under a new service name.\"",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241127.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.2.45",
+    "@types/react-dom": "^18.2.18",
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.10"
+  },
+  "dependencies": {
+    "hono": "^4.6.12",
+    "qrcode": "^1.5.4",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-markdown": "^9.0.1",
+    "remark-gfm": "^4.0.0"
+  }
+}

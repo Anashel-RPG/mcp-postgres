@@ -1,0 +1,71 @@
+name = "llm-app"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "frontend/dist"
+
+# Observability (Cloudflare Logs + Traces)
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+
+# Bundler configuration for shared library
+[build]
+command = ""
+
+[alias]
+"@shared" = "../../shared"
+
+# Durable Objects for sessions and auth config
+[[durable_objects.bindings]]
+name = "AUTH_CONFIG"
+class_name = "AuthConfig"
+
+[[durable_objects.bindings]]
+name = "CHAT_SESSION"
+class_name = "ChatSession"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["AuthConfig", "ChatSession"]
+
+[vars]
+# MCP Server URL (your pg-mcp deployment)
+# Update this to point to your own pg-mcp worker
+MCP_SERVER_URL = "https://pg-mcp.your-domain.workers.dev"
+
+# Default LLM model
+DEFAULT_MODEL = "openai/gpt-4o"
+
+# LLM/tool-loop tuning
+MAX_TOOL_ITERATIONS = "50"
+LLM_MAX_TOKENS = "8192"
+MAX_PARALLEL_TOOL_CALLS = "3"
+
+# Session TTL in seconds (default: 24 hours)
+SESSION_TTL = "86400"
+
+# TOTP issuer name shown in authenticator app
+TOTP_ISSUER = "DataChat"
+
+# Account label shown in authenticator app
+TOTP_ACCOUNT = "admin"
+
+# CORS hardening
+# - CORS_ALLOWED_ORIGINS: comma-separated list of additional allowed browser origins (same-origin is always allowed).
+# - CORS_ALLOW_LOCALHOST: set to "true" for local development testing.
+CORS_ALLOWED_ORIGINS = ""
+CORS_ALLOW_LOCALHOST = "false"
+
+# Service binding to pg-mcp (preferred for Worker-to-Worker calls)
+# Uncomment and update if using service bindings
+# [[services]]
+# binding = "PG_MCP"
+# service = "pg-mcp"

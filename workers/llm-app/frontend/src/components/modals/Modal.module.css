@@ -1,0 +1,515 @@
+/**
+ * Modal System CSS Module
+ * Provides scoped styling for the unified modal system
+ */
+
+/* Modal Base Animations */
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes modal-exit {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(-10px);
+  }
+}
+
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Container */
+.modalContainer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+/* Backdrop */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  animation: backdrop-enter 200ms ease-out;
+}
+
+.backdropDark {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+/* Modal Panel */
+.panel {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-height: 90vh;
+  border-radius: 1rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: modal-enter 200ms ease-out;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.panelLight {
+  background: white;
+  border: 1px solid #e5e7eb;
+}
+
+.panelDark {
+  background: #0f172a;
+  border: 1px solid #334155;
+}
+
+/* Size Variants */
+.sizeSmall {
+  max-width: 28rem;
+}
+
+.sizeMedium {
+  max-width: 42rem;
+}
+
+.sizeLarge {
+  max-width: 64rem;
+}
+
+.sizeFull {
+  max-width: 95vw;
+}
+
+/* Header */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom-width: 1px;
+  backdrop-filter: blur(12px);
+}
+
+.headerLight {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: #e5e7eb;
+}
+
+.headerDark {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: #334155;
+}
+
+/* Header Title Group */
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titleLight {
+  color: #111827;
+}
+
+.titleDark {
+  color: white;
+}
+
+.subtitle {
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitleLight {
+  color: #6b7280;
+}
+
+.subtitleDark {
+  color: #94a3b8;
+}
+
+/* Back Button */
+.backButton {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 150ms ease;
+}
+
+.backButtonLight {
+  color: #4b5563;
+}
+
+.backButtonLight:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.backButtonDark {
+  color: #cbd5e1;
+}
+
+.backButtonDark:hover {
+  background: rgba(51, 65, 85, 0.5);
+  color: white;
+}
+
+/* Close Button */
+.closeButton {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 150ms ease;
+}
+
+.closeButtonLight {
+  color: #6b7280;
+}
+
+.closeButtonLight:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.closeButtonDark {
+  color: #94a3b8;
+}
+
+.closeButtonDark:hover {
+  background: #334155;
+  color: white;
+}
+
+/* Body */
+.body {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.bodyPadded {
+  padding: 1.5rem;
+}
+
+/* Footer */
+.footer {
+  position: sticky;
+  bottom: 0;
+  padding: 1rem 1.5rem;
+  border-top-width: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.footerLight {
+  background: white;
+  border-color: #e5e7eb;
+}
+
+.footerDark {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+/* Two-Column Layout */
+.twoColumn {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .twoColumn {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Section Card */
+.sectionCard {
+  border-radius: 1rem;
+  border-width: 1px;
+  overflow: hidden;
+}
+
+.sectionCardLight {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+}
+
+.sectionCardDark {
+  background: rgba(30, 41, 59, 0.5);
+  border-color: #334155;
+}
+
+.sectionHeader {
+  padding: 0.75rem 1rem;
+  border-bottom-width: 1px;
+}
+
+.sectionHeaderLight {
+  border-color: #e5e7eb;
+}
+
+.sectionHeaderDark {
+  border-color: #334155;
+}
+
+.sectionTitle {
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.sectionTitleLight {
+  color: #6b7280;
+}
+
+.sectionTitleDark {
+  color: #94a3b8;
+}
+
+.sectionBody {
+  padding: 1rem;
+}
+
+/* Info Row */
+.infoRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+.infoRow + .infoRow {
+  border-top-width: 1px;
+}
+
+.infoRowLight {
+  border-color: #f3f4f6;
+}
+
+.infoRowDark {
+  border-color: rgba(51, 65, 85, 0.5);
+}
+
+.infoLabel {
+  font-size: 0.75rem;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.infoLabelLight {
+  color: #6b7280;
+}
+
+.infoLabelDark {
+  color: #94a3b8;
+}
+
+.infoValue {
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+}
+
+.infoValueLight {
+  color: #111827;
+}
+
+.infoValueDark {
+  color: white;
+}
+
+/* Code/JSON Block */
+.codeBlock {
+  padding: 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow-x: auto;
+  max-height: 60vh;
+}
+
+.codeBlockLight {
+  background: #f9fafb;
+  color: #374151;
+}
+
+.codeBlockDark {
+  background: rgba(15, 23, 42, 0.5);
+  color: #e2e8f0;
+}
+
+/* Tag Pills */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.tagSuccess {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+}
+
+.tagWarning {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+.tagError {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.tagInfo {
+  background: rgba(99, 102, 241, 0.15);
+  color: #6366f1;
+}
+
+.tagNeutral {
+  background: rgba(107, 114, 128, 0.15);
+  color: #6b7280;
+}
+
+/* Loading Skeleton */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.5s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+
+.skeletonLight {
+  background: linear-gradient(
+    90deg,
+    #e5e7eb 25%,
+    #d1d5db 50%,
+    #e5e7eb 75%
+  );
+  background-size: 200% 100%;
+}
+
+@keyframes skeleton-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Export Buttons Row */
+.exportRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.exportButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-width: 1px;
+  transition: all 150ms ease;
+}
+
+.exportButtonLight {
+  background: white;
+  border-color: #e5e7eb;
+  color: #374151;
+}
+
+.exportButtonLight:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.exportButtonDark {
+  background: rgba(30, 41, 59, 0.5);
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+.exportButtonDark:hover {
+  background: #334155;
+}
+
+.exportButtonActive {
+  background: #4f46e5;
+  border-color: #4f46e5;
+  color: white;
+}

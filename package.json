@@ -1,0 +1,47 @@
+{
+  "name": "mcp-postgres",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "workers/*",
+    "shared"
+  ],
+  "scripts": {
+    "doctor": "node scripts/doctor.cjs",
+    "dev": "npm run dev --workspace=llm-app",
+    "dev:local": "npm run dev:local --workspace=llm-app",
+    "dev:mcp": "npm run dev --workspace=pg-mcp",
+    "dev:app": "npm run dev --workspace=llm-app",
+    "build": "npm run build --workspace=pg-mcp && npm run build --workspace=llm-app",
+    "deploy": "npm run deploy --workspace=pg-mcp && npm run deploy --workspace=llm-app",
+    "deploy:all": "node scripts/deploy-all.cjs",
+    "deploy:mcp": "npm run deploy --workspace=pg-mcp",
+    "deploy:app": "npm run deploy --workspace=llm-app",
+    "deploy:update-postman": "npm run deploy:all",
+    "postman:update-urls": "node scripts/update-postman-urls.cjs",
+    "reset": "node scripts/setup.cjs --force",
+    "reset:secrets": "node scripts/setup-secrets.cjs --force",
+    "reset:db": "node sql/setup/data-import.cjs --force",
+    "reset:db:full": "node sql/setup/data-import.cjs --force --full",
+    "reset:app": "npm run reset --workspace=llm-app",
+    "setup": "node scripts/setup.cjs",
+    "setup:wrangler": "npm install --save-dev wrangler@^4.54.0",
+    "fix:wrangler": "node scripts/fix-wrangler.cjs",
+    "wrangler": "node ./node_modules/wrangler/bin/wrangler.js",
+    "setup:secrets": "node scripts/setup-secrets.cjs",
+    "setup:secret": "npm run setup:secrets",
+    "setup:db": "node sql/setup/data-import.cjs",
+    "setup:db:full": "node sql/setup/data-import.cjs --full",
+    "setup:db:rollups": "node sql/setup/apply-rollups.cjs",
+    "bench:db": "node sql/setup/db-benchmark.cjs",
+    "db:test": "node sql/setup/db-benchmark.cjs --query pivot --concurrency 1,2,5 --warmup 0 --duration 25"
+  },
+  "devDependencies": {
+    "dotenv": "^16.6.1",
+    "pg": "^8.16.3",
+    "pg-copy-streams": "^6.0.6",
+    "prompts": "^2.4.2",
+    "typescript": "^5.3.3",
+    "wrangler": "^4.54.0"
+  }
+}

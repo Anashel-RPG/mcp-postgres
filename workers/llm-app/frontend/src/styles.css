@@ -1,0 +1,2400 @@
+/* ==========================================================================
+   11Labs MCP Admin Console - Branding Styles
+   ========================================================================== */
+
+/* Import new modular chat rendering CSS */
+@import './styles/chat-render.css';
+
+:root {
+  /* Colors - Light Mode */
+  --bg-app: #E0E5EC;
+  --bg-card: #ffffff;
+  --bg-sidebar: #ffffff;
+  --bg-chat-gradient-start: #4f46e5;
+  --bg-chat-gradient-mid: #4338ca;
+  --bg-chat-gradient-end: #3730a3;
+
+  --border-color: #e5e7eb;
+  --border-subtle: #f3f4f6;
+
+  --text-main: #1f2937;
+  --text-muted: #6b7280;
+  --text-faint: #9ca3af;
+
+  --accent-primary: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-text: #ffffff;
+  --accent-purple: #7c3aed;
+
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --success: #10b981;
+  --warning: #f59e0b;
+
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Dimensions */
+  --sidebar-width: 380px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+  --radius-4xl: 40px;
+
+  /* Streaming Mode (Privacy) - censor marker color.
+     Default: black marker (good on light/report surfaces). */
+  --stream-censor-marker: rgba(0, 0, 0, 0.92);
+}
+
+/* Dark Mode Variables */
+.dark-mode {
+  --bg-app: #111111;
+  --bg-card: #0f172a;
+  --bg-sidebar: #0f172a;
+  --bg-chat-gradient-start: #0f172a;
+  --bg-chat-gradient-mid: #1e293b;
+  --bg-chat-gradient-end: #1e1b4b;
+
+  --border-color: #334155;
+  --border-subtle: #1e293b;
+
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+
+  /* Slightly softer black marker in dark mode (still hides content). */
+  --stream-censor-marker: rgba(0, 0, 0, 0.75);
+}
+
+/* Chat assistant bubbles sit on a blue/gradient background -> use a white marker. */
+.chat-context--assistant {
+  --stream-censor-marker: rgba(255, 255, 255, 0.92);
+}
+
+.dark-mode .chat-context--assistant {
+  --stream-censor-marker: rgba(255, 255, 255, 0.85);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   Language selector menu (portal) - ensure readable contrast in light/dark.
+   Uses :where() to keep selector specificity LOW so Tailwind utility classes
+   passed via `menuClassName` can still override these defaults.
+   ========================================================================== */
+.language-menu {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+  padding: 4px 0 !important;
+  min-width: 160px !important;
+}
+
+.dark-mode .language-menu {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155 !important;
+}
+
+.language-menu-item {
+  background: transparent;
+  color: inherit;
+  transition: all 0.2s ease;
+}
+
+.language-menu-item[data-active="true"] {
+  background: #2563eb !important; /* blue-600 */
+  color: #ffffff !important;
+}
+
+.language-menu-item[data-hovered="true"] {
+  background: #3b82f6 !important; /* blue-500 */
+  color: #ffffff !important;
+}
+
+.dark-mode .language-menu-item[data-active="true"] {
+  background: #3b82f6 !important; /* blue-500 */
+  color: #ffffff !important;
+}
+
+.dark-mode .language-menu-item[data-hovered="true"] {
+  background: #2563eb !important; /* blue-600 */
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   Conversation Modal - Tool gap highlight (slow gaps)
+   - Pure CSS (no external SVG dependency), but still "marker/brush" feel.
+   ========================================================================== */
+.tools-slow-gap-highlight {
+  color: rgba(220, 38, 38, 0.95); /* red */
+  padding: 0 6px;
+  border-radius: 9999px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 38%,
+      rgba(255, 255, 67, 0.95) 38%,
+      rgba(255, 255, 67, 0.95) 92%,
+      transparent 92%
+    );
+}
+
+.dark-mode .tools-slow-gap-highlight {
+  color: rgba(252, 165, 165, 0.95); /* lighter red for dark backgrounds */
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 38%,
+      rgba(255, 255, 67, 0.75) 38%,
+      rgba(255, 255, 67, 0.75) 92%,
+      transparent 92%
+    );
+}
+
+/* ==========================================================================
+   Email censor (black highlight) + hover reveal using the same marker feel
+   ========================================================================== */
+.email-censored {
+  cursor: help;
+  padding: 0 6px;
+  border-radius: 9999px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: transparent;
+  user-select: none;
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 38%,
+      rgba(0, 0, 0, 0.92) 38%,
+      rgba(0, 0, 0, 0.92) 92%,
+      transparent 92%
+    );
+}
+
+.streaming-mode .email-censored:hover,
+.streaming-mode .email-censored:focus-visible {
+  /* In Streaming Mode, NEVER reveal. */
+  color: transparent;
+  user-select: none;
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 38%,
+      rgba(0, 0, 0, 0.92) 38%,
+      rgba(0, 0, 0, 0.92) 92%,
+      transparent 92%
+    );
+}
+
+.dark-mode.streaming-mode .email-censored:hover,
+.dark-mode.streaming-mode .email-censored:focus-visible,
+.streaming-mode.dark-mode .email-censored:hover,
+.streaming-mode.dark-mode .email-censored:focus-visible {
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 38%,
+      rgba(0, 0, 0, 0.75) 38%,
+      rgba(0, 0, 0, 0.75) 92%,
+      transparent 92%
+    );
+}
+
+/* ==========================================================================
+   Streaming Mode (Privacy) - General censor marker (black/white via CSS var)
+   ========================================================================== */
+.stream-censored {
+  padding: 0 6px;
+  border-radius: 9999px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: transparent;
+  user-select: none;
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 38%,
+      var(--stream-censor-marker) 38%,
+      var(--stream-censor-marker) 92%,
+      transparent 92%
+    );
+}
+
+.email-censored:hover,
+.email-censored:focus-visible {
+  color: inherit;
+  user-select: text;
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 38%,
+      rgba(255, 255, 67, 0.95) 38%,
+      rgba(255, 255, 67, 0.95) 92%,
+      transparent 92%
+    );
+  outline: none;
+}
+
+.dark-mode .email-censored {
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 38%,
+      rgba(0, 0, 0, 0.75) 38%,
+      rgba(0, 0, 0, 0.75) 92%,
+      transparent 92%
+    );
+}
+
+.dark-mode .email-censored:hover,
+.dark-mode .email-censored:focus-visible {
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 38%,
+      rgba(255, 255, 67, 0.75) 38%,
+      rgba(255, 255, 67, 0.75) 92%,
+      transparent 92%
+    );
+}
+
+/* ==========================================================================
+   Workflow Trace - Node title "marker" highlight
+   - Matches the ConversationModal highlight style, but uses a neutral text color.
+   ========================================================================== */
+.workflow-trace-highlight {
+  padding: 0 6px;
+  border-radius: 9999px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 38%,
+      rgba(255, 255, 67, 0.95) 38%,
+      rgba(255, 255, 67, 0.95) 92%,
+      transparent 92%
+    );
+}
+
+.dark-mode .workflow-trace-highlight {
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 38%,
+      rgba(255, 255, 67, 0.75) 38%,
+      rgba(255, 255, 67, 0.75) 92%,
+      transparent 92%
+    );
+}
+
+/* ==========================================================================
+   Agent Modal (Branding Demo alignment) - Step 1: tokens + header/tabs/buttons
+   Scoped to `.agent-modal--brand` so we don't accidentally restyle other modals.
+   ========================================================================== */
+
+.agent-modal--brand {
+  /* Demo-like palette */
+  --agent-surface: #ffffff;
+  --agent-surface-muted: rgba(248, 250, 252, 1); /* slate-50 */
+  --agent-border: #e2e8f0; /* slate-200 */
+  --agent-border-subtle: #f1f5f9; /* slate-100 */
+  --agent-text: #0f172a; /* slate-900 */
+  --agent-muted: #64748b; /* slate-500 */
+  --agent-faint: #94a3b8; /* slate-400 */
+  --agent-accent: #2563eb; /* blue-600 */
+  --agent-accent-weak: #dbeafe; /* blue-100 */
+
+  /* Demo-ish radii + shadow */
+  --agent-radius-xl: 16px;
+  --agent-radius-2xl: 24px;
+  --agent-radius-3xl: 32px;
+  --agent-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.dark-mode .agent-modal--brand {
+  --agent-surface: #0f172a; /* slate-900 */
+  --agent-surface-muted: rgba(30, 41, 59, 0.35); /* slate-800-ish */
+  --agent-border: #334155; /* slate-700 */
+  --agent-border-subtle: rgba(51, 65, 85, 0.55);
+  --agent-text: #f8fafc; /* slate-50 */
+  --agent-muted: #94a3b8; /* slate-400 */
+  --agent-faint: #64748b; /* slate-500 */
+  --agent-accent: #60a5fa; /* blue-400 */
+  --agent-accent-weak: rgba(59, 130, 246, 0.18);
+  --agent-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* Header: closer to demo (more breathing room + cleaner typographic hierarchy) */
+.agent-modal--brand .modal-header {
+  padding-top: 2rem; /* match demo `pt-8` */
+  padding-left: 2rem;
+  padding-right: 2rem;
+  background: var(--agent-surface);
+  border-color: var(--agent-border);
+}
+
+.dark-mode .agent-modal--brand .modal-header {
+  background: var(--agent-surface);
+  border-color: var(--agent-border);
+}
+
+.agent-modal--brand .modal-header__title > div:nth-child(2) {
+  /* The title line */
+  font-size: 1.5rem;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--agent-text);
+}
+
+.agent-modal--brand .modal-header__title > div:nth-child(3) {
+  /* Subtitle */
+  color: var(--agent-muted);
+}
+
+/* Header identity block (avatar + name + status pill + role) */
+.agent-modal--brand .agent-modal__identity {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.agent-modal--brand .agent-modal__avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--agent-accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 800;
+  box-shadow: 0 10px 18px rgba(37, 99, 235, 0.18);
+  flex: 0 0 auto;
+}
+
+.agent-modal--brand .agent-modal__identityText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.agent-modal--brand .agent-modal__nameRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.agent-modal--brand .agent-modal__name {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--agent-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-modal--brand .agent-modal__role {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--agent-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-modal--brand .agent-modal__statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.18);
+  flex: 0 0 auto;
+}
+
+.agent-modal--brand .agent-modal__statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+  animation: agent-status-pulse 1.5s ease-in-out infinite;
+}
+
+.agent-modal--brand .agent-modal__statusText {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #059669;
+}
+
+.dark-mode .agent-modal--brand .agent-modal__statusPill {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.22);
+}
+
+.dark-mode .agent-modal--brand .agent-modal__statusText {
+  color: #34d399;
+}
+
+@keyframes agent-status-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.92); opacity: 0.85; }
+}
+
+.agent-modal--brand .agent-modal__id {
+  color: var(--agent-faint);
+}
+
+/* Tabs: demo-like underline tabs (scrollable) */
+.agent-modal--brand .agent-modal-tabs {
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--agent-border);
+}
+
+/* Buttons in header right: match demo pill buttons */
+.agent-modal--brand .agent-modal__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid var(--agent-border);
+  background: var(--agent-surface);
+  color: var(--agent-text);
+  box-shadow: var(--agent-shadow-sm);
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.agent-modal--brand .agent-modal__btn:hover {
+  background: var(--agent-surface-muted);
+}
+
+.agent-modal--brand .agent-modal__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.agent-modal--brand .agent-modal__btn--dark {
+  /* Keep class for compatibility; actual colors come from variables */
+}
+
+.agent-modal--brand .agent-modal__btn--light {
+  /* Keep class for compatibility; actual colors come from variables */
+}
+
+/* Sparkline animation (match brainding-demo feel: smooth + animated) */
+.agent-spark-tooltip {
+  position: absolute;
+  transform: translate(-50%, -120%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.agent-spark-tooltip--corner {
+  /* Nudge outside the plot area so the label overlaps the box edge and feels "floating". */
+  left: -8px;
+  bottom: -12px;
+  transform: none;
+  z-index: 10;
+  filter: drop-shadow(0 12px 22px rgba(15, 23, 42, 0.18));
+}
+
+.agent-spark-tooltip__bubble {
+  padding: 5px 10px;
+  border-radius: 9999px; /* pill */
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.96);
+  color: rgba(15, 23, 42, 0.92);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  backdrop-filter: blur(10px);
+}
+
+.dark-mode .agent-spark-tooltip__bubble {
+  background: rgba(2, 6, 23, 0.88);
+  color: rgba(248, 250, 252, 0.98);
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.40);
+}
+
+.agent-spark-tooltip__arrow {
+  width: 10px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border-left: 1px solid rgba(148, 163, 184, 0.38);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.38);
+  transform: translate(-50%, -50%) rotate(45deg);
+  position: absolute;
+  left: 50%;
+  top: 100%;
+}
+
+.dark-mode .agent-spark-tooltip__arrow {
+  background: rgba(2, 6, 23, 0.88);
+  border-left-color: rgba(148, 163, 184, 0.22);
+  border-bottom-color: rgba(148, 163, 184, 0.22);
+}
+
+.agent-modal--brand .agent-spark-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: agent-spark-draw 1500ms ease-out forwards;
+}
+
+.agent-modal--brand .agent-spark-area {
+  opacity: 0;
+  animation: agent-spark-fade 900ms ease-out 180ms forwards;
+}
+
+.agent-modal--brand .agent-spark-dot {
+  opacity: 0;
+  animation: agent-spark-dot 420ms ease-out forwards;
+  animation-delay: calc(var(--i) * 55ms + 260ms);
+}
+
+.agent-modal--brand .agent-spark-dot.is-hovered {
+  filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.35));
+}
+
+.agent-modal--brand .agent-spark-tooltip {
+  position: absolute;
+  transform: translate(-50%, -120%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.agent-modal--brand .agent-spark-tooltip__bubble {
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  background: rgba(15, 23, 42, 0.92);
+  color: rgba(248, 250, 252, 0.98);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+  border: 1px solid rgba(148, 163, 184, 0.20);
+  backdrop-filter: blur(10px);
+}
+
+.dark-mode .agent-modal--brand .agent-spark-tooltip__bubble {
+  background: rgba(2, 6, 23, 0.88);
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.40);
+}
+
+.agent-modal--brand .agent-spark-tooltip__arrow {
+  width: 10px;
+  height: 10px;
+  background: rgba(15, 23, 42, 0.92);
+  border-left: 1px solid rgba(148, 163, 184, 0.20);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.20);
+  transform: translate(-50%, -50%) rotate(45deg);
+  position: absolute;
+  left: 50%;
+  top: 100%;
+}
+
+.dark-mode .agent-modal--brand .agent-spark-tooltip__arrow {
+  background: rgba(2, 6, 23, 0.88);
+  border-left-color: rgba(148, 163, 184, 0.22);
+  border-bottom-color: rgba(148, 163, 184, 0.22);
+}
+
+@keyframes agent-spark-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes agent-spark-fade {
+  to { opacity: 1; }
+}
+
+@keyframes agent-spark-dot {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ==========================================================================
+   Modal scroll + scroll-chaining prevention
+   ========================================================================== */
+
+/* The overlay itself shouldn't allow scroll chaining to the app behind. */
+.modal-overlay {
+  overscroll-behavior: contain;
+}
+
+/* Any scrollable region inside a modal should not "leak" wheel scroll to the chat behind. */
+.modal-scroll {
+  overscroll-behavior: contain;
+}
+
+/* ==========================================================================
+   Modal shell (fixed responsive sizing + predictable layout)
+   ========================================================================== */
+
+.modal-panel {
+  display: flex;
+  flex-direction: column;
+  /* Size to content, but never exceed the viewport (ModalManager provides 15px outer margin). */
+  height: auto;
+  max-height: calc(100vh - 30px);
+  max-height: calc(100dvh - 30px);
+}
+
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0; /* critical for nested scroll areas */
+  overflow: auto; /* allow scrolling when content exceeds the panel max-height */
+}
+
+/* ==========================================================================
+   Skeleton loaders (text-like shimmer)
+   ========================================================================== */
+
+.skeleton-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-text.is-compact {
+  gap: 8px;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.dark-mode .skeleton-line {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.skeleton-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-60%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 48%,
+    transparent 100%
+  );
+  opacity: 0.55;
+  animation: skeleton-sweep 1.25s ease-in-out infinite;
+}
+
+body:not(.dark-mode) .skeleton-line::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(15, 23, 42, 0.12) 48%,
+    transparent 100%
+  );
+  opacity: 1;
+}
+
+@keyframes skeleton-sweep {
+  0% { transform: translateX(-70%); }
+  100% { transform: translateX(70%); }
+}
+
+/* ==========================================================================
+   Markdown Content Styles (preserved for message rendering)
+   ========================================================================== */
+
+.message-content {
+  overflow-wrap: break-word;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.message-content .md {
+  white-space: pre-wrap;
+}
+
+.message-content :first-child {
+  margin-top: 0;
+}
+
+.message-content :last-child {
+  margin-bottom: 0;
+}
+
+.message-content p {
+  margin: 0.5rem 0;
+}
+
+.message-content ul,
+.message-content ol {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+  /* Keep bullet/number aligned with the same left indent as surrounding content */
+  list-style-position: inside;
+}
+
+/* (Removed old spacing rules to avoid conflicts) */
+
+.message-content ul {
+  list-style-type: square;
+}
+
+.message-content ol {
+  list-style-type: decimal;
+}
+
+/* List Item Spacing & Layout */
+.message-content li {
+  margin: 0; /* Reset default */
+  padding-left: 0;
+  display: list-item;
+}
+
+/* Add vertical spacing between PRIMARY list items */
+.message-content > ul > li,
+.message-content > ol > li {
+  margin-bottom: 0 !important;
+}
+
+.message-content > ul > li:not(:first-child),
+.message-content > ol > li:not(:first-child) {
+  margin-top: 1rem !important;
+}
+
+/* Reset margins for paragraphs inside lists to prevent double-spacing */
+.message-content li p {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Nested lists: keep tight */
+.message-content ul ul > li,
+.message-content ul ol > li,
+.message-content ol ul > li,
+.message-content ol ol > li {
+  margin-bottom: 0.15rem !important;
+}
+
+.message-content a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.message-content blockquote {
+  margin: 0.75rem 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.message-content hr {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  margin: 1rem 0;
+}
+
+/* Timestamp smart tag */
+.message-content .ts-tag {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0.32rem 0.55rem;
+  border-radius: 14px;
+  font-size: 0.78em;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.95);
+  cursor: pointer;
+  user-select: text; /* keep selection/copy clean */
+  -webkit-user-select: text;
+}
+
+.dark-mode .message-content .ts-tag {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+body:not(.dark-mode) .message-content .ts-tag {
+  /* Light "label button" look: high-contrast on the blue chat gradient */
+  background: rgba(255, 255, 255, 0.90);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: rgba(15, 23, 42, 0.92);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+.message-content .ts-tag:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+body:not(.dark-mode) .message-content .ts-tag:hover {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.message-content .ts-tag:focus-visible {
+  outline: 2px solid rgba(99, 102, 241, 0.7);
+  outline-offset: 2px;
+}
+
+/* By default, show simple one-line timestamp and hide infographic version */
+.ts-simple {
+  display: inline;
+  white-space: nowrap;
+}
+.ts-infographic {
+  display: none;
+}
+
+/* Inside tables, timestamps stay on ONE line by default (simple version shown). */
+.md-table .ts-tag {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Table "label pill" height normalization (timestamps + id/agent tags) */
+.md-table .ts-tag,
+.md-table .id-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  line-height: 1.1;
+  padding: 0.28rem 0.55rem;
+}
+
+/* First column pills: left-align to match column alignment */
+.md-table td:first-child .ts-tag,
+.md-table td:first-child .id-tag {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* Generic ID tags (conversation ids, etc.) */
+.message-content .id-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78em;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+  cursor: default;
+  user-select: text;
+  -webkit-user-select: text;
+  font-family: var(--font-mono);
+}
+
+.message-content .id-tag[data-display] {
+  /* When the tag is used as a "label pill" (not showing raw ID), use the UI font */
+  font-family: var(--font-sans);
+  font-weight: 850;
+  letter-spacing: 0.02em;
+}
+
+.message-content .id-tag[role="button"] {
+  cursor: pointer;
+}
+
+body:not(.dark-mode) .message-content .id-tag {
+  background: rgba(255, 255, 255, 0.90);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: rgba(15, 23, 42, 0.92);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+.message-content .id-tag:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+body:not(.dark-mode) .message-content .id-tag:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+/* Light-mode hover polish for action pills:
+   - Make the pill feel "warm" (pale yellow) instead of cool gray/blue.
+   - Keep text readable (dark) and border slightly golden. */
+body:not(.dark-mode) .message-content .agent-tag:hover,
+body:not(.dark-mode) .message-content .conv-tag:hover {
+  background: rgba(254, 249, 195, 0.95); /* amber-100-ish */
+  border-color: rgba(245, 158, 11, 0.35); /* amber-500-ish */
+  color: rgba(15, 23, 42, 0.92);
+}
+
+.message-content .id-tag:focus-visible {
+  outline: 2px solid rgba(99, 102, 241, 0.7);
+  outline-offset: 2px;
+}
+
+/* Match focus outline with the warmer hover treatment in light mode. */
+body:not(.dark-mode) .message-content .agent-tag:focus-visible,
+body:not(.dark-mode) .message-content .conv-tag:focus-visible {
+  outline-color: rgba(245, 158, 11, 0.55);
+}
+
+.message-content .conv-tag {
+  border-color: rgba(99, 102, 241, 0.35);
+  background: rgba(99, 102, 241, 0.16);
+  position: relative;
+  /* Keep the "See conversation" pill compact */
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 138px;
+  max-width: 160px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+body:not(.dark-mode) .message-content .conv-tag {
+  border-color: rgba(79, 70, 229, 0.20);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+/* Agent ID tag */
+.message-content .agent-tag {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 132px;
+  max-width: 160px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Keep table pills centered for scanability */
+.md-table .conv-tag,
+.md-table .agent-tag {
+  justify-content: center;
+  /* Allow pills to shrink within fixed-layout table cells (prevents overflow / scroll). */
+  min-width: 0;
+  max-width: 100%;
+}
+
+body:not(.dark-mode) .message-content .agent-tag {
+  border-color: rgba(16, 185, 129, 0.20);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+/* Conversation modal layout */
+.conv-modal-body {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  height: 100%;
+}
+
+.conv-modal-meta {
+  border-right: 1px solid rgba(148, 163, 184, 0.18);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.conv-modal-transcript {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 900px) {
+  .conv-modal-body {
+    grid-template-columns: 1fr;
+    height: 100%;
+  }
+  .conv-modal-meta {
+    border-right: none;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    max-height: 38vh;
+  }
+}
+
+/* Heading ornaments (reports / sections) */
+.message-content .md-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin: 0.75rem 0 0.25rem 0;
+}
+
+/* Reduce "H1 -> next text" spacing (flex gap can't be targeted directly, so pull the next block up slightly) */
+.message-content .md-heading + * {
+  margin-top: -0.25rem;
+}
+
+/* Make "under-heading" text align with list indentation (fix inconsistent left padding when it's not a list) */
+.message-content .md-heading + p {
+  padding-left: 1.25rem;
+}
+
+/* Increase separation before subsequent headings (not the very first block) */
+.message-content :not(.md-heading) + .md-heading {
+  margin-top: 1.15rem;
+}
+
+.message-content .md-heading-ornament {
+  width: 4px;
+  align-self: stretch;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(129, 140, 248, 0.95), rgba(236, 72, 153, 0.65));
+  opacity: 0.9;
+  flex: 0 0 auto;
+}
+
+.message-content .md-heading-text {
+  flex: 1 1 auto;
+}
+
+.message-content .md-h1 { font-size: 1.15rem; font-weight: 800; }
+.message-content .md-h2 { font-size: 1.05rem; font-weight: 800; }
+.message-content .md-h3 { font-size: 0.98rem; font-weight: 750; }
+.message-content .md-h4 { font-size: 0.92rem; font-weight: 750; opacity: 0.95; }
+
+.message-content .md-hr {
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  margin: 1.1rem 0;
+}
+
+body:not(.dark-mode) .message-content .md-hr {
+  border-top-color: rgba(31, 41, 55, 0.14);
+}
+
+/* Markdown Tables */
+.md-table-wrap {
+  width: 100%;
+  margin: 0.75rem 0;
+  position: relative;
+}
+
+.md-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.md-table {
+  width: 100%;
+  border-collapse: collapse;
+  /* Allow tables to shrink to fit the chat bubble; wide tables can opt-in to min-width via [data-cols] rules. */
+  min-width: 0;
+  /* Keep tables from expanding beyond their container; wrap inside cells instead. */
+  table-layout: fixed;
+  /* Prevent long, unbroken strings (ids, long words) from blowing up layout. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Wide-table handling (4+ columns): tighter spacing and stable columns */
+.md-table[data-cols] {
+  table-layout: fixed;
+}
+
+/* Wide-table handling (4 columns - Agents List):
+   - First column (Name) expands to fill space
+   - ID column stays compact
+   - Date + description MUST wrap to avoid horizontal scrolling
+*/
+/* 4-column tables (Agents list): use auto-sizing since content is typically short.
+   This lets the browser intelligently allocate space based on actual content. */
+.md-table[data-cols="4"] {
+  table-layout: auto; /* override fixed layout for this simple table */
+  min-width: 0;
+}
+
+.md-table[data-cols="4"] th:nth-child(1),
+.md-table[data-cols="4"] td:nth-child(1) {
+  /* Agent name: auto-size based on content */
+  white-space: nowrap;
+}
+
+.md-table[data-cols="4"] th:nth-child(2),
+.md-table[data-cols="4"] td:nth-child(2) {
+  /* ID / action pill: keep compact */
+  white-space: nowrap;
+}
+
+.md-table[data-cols="4"] th:nth-child(3),
+.md-table[data-cols="4"] td:nth-child(3) {
+  /* Created timestamp: auto-size, keep on one line when possible */
+  white-space: nowrap;
+}
+
+.md-table[data-cols="4"] th:nth-child(4),
+.md-table[data-cols="4"] td:nth-child(4) {
+  /* Tags/notes column: can wrap if needed */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Compact styling for data tables (4+ columns) */
+.md-table[data-cols] th,
+.md-table[data-cols] td {
+  padding: 0.42rem 0.5rem;
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+/* Conversation list table (6 columns)
+   Typical columns:
+   1) Start time (UTC)
+   2) Conversation ID
+   3) Agent
+   4) Duration
+   5) Msgs
+   6) Result
+*/
+.md-table[data-cols="6"] {
+  min-width: 0;
+}
+.md-table[data-cols="6"] th:nth-child(1),
+.md-table[data-cols="6"] td:nth-child(1) { width: clamp(150px, 18%, 220px); white-space: normal; }
+.md-table[data-cols="6"] th:nth-child(2),
+.md-table[data-cols="6"] td:nth-child(2) { width: clamp(130px, 16%, 190px); white-space: nowrap; }
+.md-table[data-cols="6"] th:nth-child(3),
+.md-table[data-cols="6"] td:nth-child(3) { width: auto; white-space: normal; }
+.md-table[data-cols="6"] th:nth-child(4),
+.md-table[data-cols="6"] td:nth-child(4) { width: 88px; white-space: nowrap; }
+.md-table[data-cols="6"] th:nth-child(5),
+.md-table[data-cols="6"] td:nth-child(5) { width: 64px; white-space: nowrap; }
+.md-table[data-cols="6"] th:nth-child(6),
+.md-table[data-cols="6"] td:nth-child(6) { width: 92px; white-space: nowrap; }
+
+/* AgentModal Conversations table (also 6 columns, but different meaning than the "conversation list" 6-col table).
+   Columns:
+   1) Start time
+   2) Agent
+   3) Duration
+   4) Msgs
+   5) Result
+   6) Action
+*/
+.md-table.md-table--agent-convos[data-cols="6"] th:nth-child(1),
+.md-table.md-table--agent-convos[data-cols="6"] td:nth-child(1) { width: clamp(150px, 22%, 240px); white-space: normal; }
+.md-table.md-table--agent-convos[data-cols="6"] th:nth-child(2),
+.md-table.md-table--agent-convos[data-cols="6"] td:nth-child(2) { width: auto; white-space: normal; }
+.md-table.md-table--agent-convos[data-cols="6"] th:nth-child(3),
+.md-table.md-table--agent-convos[data-cols="6"] td:nth-child(3) { width: 88px; white-space: nowrap; }
+.md-table.md-table--agent-convos[data-cols="6"] th:nth-child(4),
+.md-table.md-table--agent-convos[data-cols="6"] td:nth-child(4) { width: 64px; white-space: nowrap; }
+.md-table.md-table--agent-convos[data-cols="6"] th:nth-child(5),
+.md-table.md-table--agent-convos[data-cols="6"] td:nth-child(5) { width: 92px; white-space: nowrap; }
+.md-table.md-table--agent-convos[data-cols="6"] th:nth-child(6),
+.md-table.md-table--agent-convos[data-cols="6"] td:nth-child(6) { width: 92px; white-space: nowrap; }
+
+.md-table.md-table--agent-convos[data-cols="5"] th:nth-child(1),
+.md-table.md-table--agent-convos[data-cols="5"] td:nth-child(1) { width: clamp(120px, 18%, 220px); white-space: nowrap; }
+.md-table.md-table--agent-convos[data-cols="5"] th:nth-child(2),
+.md-table.md-table--agent-convos[data-cols="5"] td:nth-child(2) { width: clamp(210px, 32%, 360px); white-space: nowrap; }
+.md-table.md-table--agent-convos[data-cols="5"] th:nth-child(3),
+.md-table.md-table--agent-convos[data-cols="5"] td:nth-child(3) { width: 88px; white-space: nowrap; }
+.md-table.md-table--agent-convos[data-cols="5"] th:nth-child(4),
+.md-table.md-table--agent-convos[data-cols="5"] td:nth-child(4) { width: 64px; white-space: nowrap; }
+.md-table.md-table--agent-convos[data-cols="5"] th:nth-child(5),
+.md-table.md-table--agent-convos[data-cols="5"] td:nth-child(5) { width: 92px; white-space: nowrap; }
+
+/* Keep row height stable while showing skeleton placeholders (avoid layout jump). */
+.md-table.md-table--agent-convos tbody tr {
+  height: 48px; /* acts as a minimum row height for table rows */
+}
+
+/* AgentModal convo table: simple timestamp by default */
+.md-table.md-table--agent-convos .ts-tag {
+  font-size: 11px;
+  padding: 0.28rem 0.55rem;
+}
+
+/* INFOGRAPHIC STYLE: ONLY for FIRST COLUMN of agent-convos table */
+.md-table.md-table--agent-convos td:first-child .ts-simple {
+  display: none; /* hide simple version in first column */
+}
+.md-table.md-table--agent-convos td:first-child .ts-infographic {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+.md-table.md-table--agent-convos td:first-child .ts-day {
+  font-size: 26px; /* BIG day number - infographic effect */
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  color: inherit;
+}
+.md-table.md-table--agent-convos td:first-child .ts-detail {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.08rem;
+  line-height: 1.15;
+}
+.md-table.md-table--agent-convos td:first-child .ts-monthyear,
+.md-table.md-table--agent-convos td:first-child .ts-time {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.78;
+  white-space: nowrap;
+}
+
+/* Narrative "See Conversation >>" links should be subtle (supporting text) and never truncated.
+   ONLY applies to conv-tags in paragraph/list text, NOT in tables or modals. */
+.message-content > p .conv-tag,
+.message-content > ul .conv-tag,
+.message-content > ol .conv-tag,
+.message-content > blockquote .conv-tag {
+  opacity: 0.40;
+  transition: opacity 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  min-width: 0;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}
+.message-content > p .conv-tag:hover,
+.message-content > p .conv-tag:focus-visible,
+.message-content > ul .conv-tag:hover,
+.message-content > ul .conv-tag:focus-visible,
+.message-content > ol .conv-tag:hover,
+.message-content > ol .conv-tag:focus-visible,
+.message-content > blockquote .conv-tag:hover,
+.message-content > blockquote .conv-tag:focus-visible {
+  opacity: 1;
+}
+
+/* Tables and modals: conv-tags are ALWAYS full opacity */
+.md-table .conv-tag,
+.modal-panel .conv-tag,
+.modal-markdown .conv-tag,
+.modal-table .conv-tag,
+.agent-modal .conv-tag {
+  opacity: 1 !important;
+}
+
+/* Conversation list table (7 columns)
+   Prefer compact numeric columns; let "Agent" flex, and clamp "Start time" + "Conversation" */
+.md-table[data-cols="7"] {
+  /* Do not force horizontal scrolling; wrap inside cells instead. */
+  min-width: 0;
+}
+.md-table[data-cols="7"] th:nth-child(1),
+.md-table[data-cols="7"] td:nth-child(1) { width: clamp(150px, 16%, 220px); white-space: normal; }
+.md-table[data-cols="7"] th:nth-child(2),
+.md-table[data-cols="7"] td:nth-child(2) { width: clamp(120px, 14%, 180px); white-space: nowrap; }
+.md-table[data-cols="7"] th:nth-child(3),
+.md-table[data-cols="7"] td:nth-child(3) { width: auto; white-space: normal; }
+.md-table[data-cols="7"] th:nth-child(4),
+.md-table[data-cols="7"] td:nth-child(4) { width: 88px; white-space: nowrap; }
+.md-table[data-cols="7"] th:nth-child(5),
+.md-table[data-cols="7"] td:nth-child(5) { width: 64px; white-space: nowrap; }
+.md-table[data-cols="7"] th:nth-child(6),
+.md-table[data-cols="7"] td:nth-child(6) { width: 92px; white-space: nowrap; }
+.md-table[data-cols="7"] th:nth-child(7),
+.md-table[data-cols="7"] td:nth-child(7) { width: 92px; white-space: nowrap; }
+
+.md-table[data-cols="7"] th:nth-child(3),
+.md-table[data-cols="7"] td:nth-child(3) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Key/Value blocks (auto-detected from "**Label:** value" sequences) */
+.message-content .md-kv {
+  margin: 0.65rem 0;
+}
+
+.message-content .md-kv-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 0.75rem;
+  align-items: start;
+  margin: 0.38rem 0;
+}
+
+.message-content .md-kv-label {
+  font-weight: 650;
+  opacity: 0.78;
+}
+
+.message-content .md-kv-value {
+  font-weight: 800;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .message-content .md-kv-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    margin: 0.5rem 0;
+  }
+}
+
+/* Markdown table cell baseline (no theme colors here!) */
+.md-table th,
+.md-table td {
+  border: 1px solid transparent;
+  padding: 0.5rem 0.6rem;
+  vertical-align: top;
+}
+
+.md-table thead th {
+  font-weight: 700;
+}
+
+/* =========================
+   CHAT: Assistant bubble
+   (always dark-on-dark, regardless of global light/dark mode)
+   ========================= */
+.message-content--assistant .md-table th,
+.message-content--assistant .md-table td {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.message-content--assistant .md-table thead th {
+  background: rgba(0, 0, 0, 0.26);
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.message-content--assistant .md-table tbody tr:nth-child(even) td {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.message-content--assistant .md-table tbody tr:hover td {
+  /* Darken the row on hover (neutral) so it doesn't blend into the purple chat gradient. */
+  background: rgba(0, 0, 0, 0.20);
+}
+
+/* =========================
+   CHAT: User bubble
+   (light-on-light)
+   ========================= */
+.message-content--user .md-table th,
+.message-content--user .md-table td {
+  border-color: rgba(17, 24, 39, 0.12);
+  color: rgba(15, 23, 42, 0.92);
+}
+
+.message-content--user .md-table thead th {
+  background: rgba(15, 23, 42, 0.04);
+  color: rgba(15, 23, 42, 0.88);
+}
+
+.message-content--user .md-table tbody tr:nth-child(even) td {
+  background: rgba(15, 23, 42, 0.02);
+}
+
+.message-content--user .md-table tbody tr:hover td {
+  background: rgba(99, 102, 241, 0.06);
+}
+
+/* =========================
+   MODALS: Markdown table report (TableModal)
+   (scoped so modal tweaks never impact chat)
+   ========================= */
+.modal-markdown .md-table th,
+.modal-markdown .md-table td {
+  border-color: rgba(17, 24, 39, 0.10);
+  color: rgba(15, 23, 42, 0.92);
+}
+
+/* TableModal-only: render smart-tag ids as compact pills (modal does not use `.message-content`). */
+.table-modal .id-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78em;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.92);
+  color: rgba(15, 23, 42, 0.92);
+  font-family: var(--font-mono);
+}
+
+.table-modal .id-tag[role="button"] {
+  cursor: pointer;
+}
+
+.table-modal .id-tag:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+/* TableModal-only compact mode: tighten density when the table overflows at max width. */
+.table-modal--compact .md-table[data-cols] th,
+.table-modal--compact .md-table[data-cols] td {
+  padding: 0.32rem 0.45rem;
+  font-size: 0.72rem;
+  line-height: 1.15;
+}
+
+.table-modal--compact .id-tag {
+  font-size: 0.72rem;
+}
+
+.modal-markdown .md-table thead th {
+  background: rgba(15, 23, 42, 0.04);
+  color: rgba(15, 23, 42, 0.88);
+}
+
+.modal-markdown .md-table tbody tr:nth-child(even) td {
+  background: rgba(15, 23, 42, 0.02);
+}
+
+.modal-markdown .md-table tbody tr:hover td {
+  background: rgba(99, 102, 241, 0.06);
+}
+
+.dark-mode .modal-markdown .md-table th,
+.dark-mode .modal-markdown .md-table td {
+  border-color: rgba(148, 163, 184, 0.18);
+  color: rgba(248, 250, 252, 0.94);
+}
+
+.dark-mode .modal-markdown .md-table thead th {
+  background: rgba(2, 6, 23, 0.55);
+  color: rgba(248, 250, 252, 0.96);
+}
+
+.dark-mode .modal-markdown .md-table tbody tr:nth-child(even) td {
+  background: rgba(2, 6, 23, 0.24);
+}
+
+.dark-mode .modal-markdown .md-table tbody tr:hover td {
+  background: rgba(99, 102, 241, 0.12);
+}
+
+/* Modal-scoped table polish (for "regular" tables inside modals) */
+.modal-panel table.modal-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.modal-panel table.modal-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  backdrop-filter: blur(10px);
+}
+
+.modal-panel table.modal-table th,
+.modal-panel table.modal-table td {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  /* Prevent long ids/strings from forcing a horizontal scroll in modals. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+body:not(.dark-mode) .modal-panel table.modal-table th,
+body:not(.dark-mode) .modal-panel table.modal-table td {
+  border-bottom-color: rgba(15, 23, 42, 0.10);
+}
+
+.modal-panel table.modal-table tbody tr:hover td {
+  background: rgba(99, 102, 241, 0.06);
+}
+
+.dark-mode .modal-panel table.modal-table tbody tr:hover td {
+  background: rgba(99, 102, 241, 0.10);
+}
+
+/* "X more rows" separator row for long tables */
+.md-table-more-row td {
+  padding: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.md-table-more-cell {
+  position: relative;
+  padding: 0;
+}
+
+.md-table-more-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(15, 23, 42, 0.0), rgba(15, 23, 42, 0.32));
+  pointer-events: none;
+}
+
+/* Light fade only for light backgrounds (user bubbles + light-mode modals) */
+.message-content--user .md-table-more-cell::before,
+body:not(.dark-mode) .modal-markdown .md-table-more-cell::before {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.0), rgba(255, 255, 255, 0.55));
+}
+
+.md-table-more-btn {
+  width: 100%;
+  text-align: center;
+  padding: 0.75rem 0.75rem;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  cursor: pointer;
+}
+
+/* More button theme alignment with chat bubble */
+.message-content--user .md-table-more-btn {
+  color: rgba(15, 23, 42, 0.92);
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.md-table-more-btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.message-content--user .md-table-more-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+/* Collapsed table preview: fade + overlay label */
+.md-table-collapsed .md-table-scroll {
+  /* Give the overlay some breathing room without breaking horizontal scroll */
+  padding-bottom: 32px;
+  -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+}
+
+.md-table-fade {
+  display: none;
+}
+
+body:not(.dark-mode) .md-table-fade {
+  display: none;
+}
+
+.md-table-more-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px; /* Moved down by 5px from -1px */
+  display: flex;
+  align-items: center;
+  /* flex items will handle alignment */
+  gap: 12px;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.md-table-more-overlay::before {
+  content: '';
+  flex: 0 0 20px; /* Left line fixed at 20px */
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  opacity: 0.6;
+}
+
+.md-table-more-overlay::after {
+  content: '';
+  flex: 1 1 auto; /* Right line fills remaining space */
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  opacity: 0.6;
+}
+
+.message-content--assistant .md-table-more-overlay::before,
+.message-content--assistant .md-table-more-overlay::after {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.message-content--user .md-table-more-overlay::before,
+.message-content--user .md-table-more-overlay::after {
+  background: rgba(17, 24, 39, 0.14);
+}
+
+.md-table-more-pill {
+  pointer-events: auto;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  padding: 0.42rem 0.8rem;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+/* In user bubbles, the "more rows" pill should be dark text on light background */
+.message-content--user .md-table-more-pill {
+  color: rgba(15, 23, 42, 0.92);
+  opacity: 0.75;
+}
+
+.md-table-more-pill:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.message-content--user .md-table-more-pill:hover {
+  background: transparent;
+}
+
+.message-content code {
+  font-family: var(--font-mono);
+  background: rgba(0,0,0,0.2);
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.message-content pre {
+  background: rgba(0,0,0,0.3);
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+
+.message-content pre code {
+  background: none;
+  padding: 0;
+}
+
+/* ==========================================================================
+   Tool Invocations
+   ========================================================================== */
+
+.inline-tool {
+  margin: 0.25rem 0;
+}
+
+.inline-tool.tail {
+  margin: 0;
+}
+
+.inline-tools-tail {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.inline-tool.missing {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.85rem;
+}
+
+.tool-invocation {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  transition: background 0.2s;
+}
+
+.tool-invocation:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tool-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s;
+}
+
+.tool-header:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tool-name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: white;
+}
+
+.tool-chevron {
+  font-size: 0.7rem;
+  width: 16px;
+  opacity: 0.6;
+}
+
+.tool-status {
+  font-size: 0.65rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tool-status.pending { background: var(--warning); color: black; }
+.tool-status.running { background: var(--accent-primary); color: white; }
+.tool-status.completed { background: var(--success); color: white; }
+.tool-status.error { background: var(--danger); color: white; }
+
+/* Animated "running..." text (used in tool pills) */
+.running-ellipsis {
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.running-ellipsis::after {
+  content: '...';
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: baseline;
+  width: 0;
+  animation: running-ellipsis 1.1s steps(4, end) infinite;
+}
+
+@keyframes running-ellipsis {
+  to { width: 1.25em; }
+}
+
+.tool-args, .tool-result {
+  padding: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.8rem;
+}
+
+.tool-args strong, .tool-result strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(0, 0, 0, 0.2);
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.tool-result.error .mono {
+  color: var(--danger);
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* ==========================================================================
+   Loading Animation
+   ========================================================================== */
+
+.loading-dots {
+  display: inline-flex;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.loading-dots span {
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.loading-dots span:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.loading-dots span:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+@keyframes bounce {
+  0%, 80%, 100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+/* Loading indicator for streaming */
+.loading-indicator {
+  display: flex;
+  gap: 1rem;
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.loading-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.loading-bubble {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1rem 1.5rem;
+  border-radius: var(--radius-2xl);
+  border-top-left-radius: 4px;
+}
+
+/* ==========================================================================
+   Form Elements (for LoginModal compatibility)
+   ========================================================================== */
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.help-text {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+
+.expires-at {
+  color: var(--warning);
+  font-weight: 500;
+}
+
+.button-group {
+  display: flex;
+  gap: 1rem;
+}
+
+.btn-secondary {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: var(--text-muted);
+}
+
+.dark-mode .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.3s ease-out;
+}
+
+/* Subtle transition for in-stack navigation (avoid "blink" between modals) */
+.modal-swap {
+  animation: modal-swap 120ms ease-out;
+}
+
+@keyframes modal-swap {
+  from { opacity: 0.92; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   Backup Page (Right Panel) - separate visual system
+   ========================================================================== */
+
+.backup-right {
+  position: relative;
+  background: #f8fafc; /* slate-50-ish, not the blue chat gradient */
+}
+
+.dark-mode .backup-right {
+  background: #0b1220; /* slightly different than chat gradient */
+}
+
+.backup-right-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.9;
+  background:
+    radial-gradient(1200px 600px at 15% 20%, rgba(99, 102, 241, 0.10), transparent 60%),
+    radial-gradient(900px 480px at 85% 10%, rgba(236, 72, 153, 0.08), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.75));
+}
+
+.dark-mode .backup-right-bg {
+  opacity: 0.75;
+  background:
+    radial-gradient(1200px 600px at 15% 20%, rgba(99, 102, 241, 0.18), transparent 60%),
+    radial-gradient(900px 480px at 85% 10%, rgba(236, 72, 153, 0.12), transparent 55%),
+    linear-gradient(180deg, rgba(2, 6, 23, 0.95), rgba(2, 6, 23, 0.75));
+}
+
+.backup-right-header {
+  backdrop-filter: blur(10px);
+}
+
+.backup-right-card {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.10);
+}
+
+.dark-mode .backup-right-card {
+  background: rgba(15, 23, 42, 0.55);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.backup-right-pill {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.dark-mode .backup-right-pill {
+  background: rgba(15, 23, 42, 0.35);
+}
+
+/* ==========================================================================
+   Modal System Animations (Unified Modal Engine)
+   ========================================================================== */
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes modal-exit {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(-10px);
+  }
+}
+
+@keyframes modal-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-modal-enter {
+  animation: modal-enter 200ms ease-out;
+}
+
+.animate-modal-exit {
+  animation: modal-exit 150ms ease-in;
+}
+
+.animate-modal-backdrop {
+  animation: modal-backdrop-enter 200ms ease-out;
+}
+
+/* ==========================================================================
+   Simulation Components
+   ========================================================================== */
+
+.simulation-turn {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.simulation-turn::before {
+  content: '';
+  position: absolute;
+  left: 0.5rem;
+  top: 1.5rem;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.3), transparent);
+}
+
+.simulation-turn:last-child::before {
+  display: none;
+}
+
+.simulation-turn-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.simulation-turn-user .simulation-turn-indicator {
+  background: #4f46e5;
+  color: white;
+}
+
+.simulation-turn-agent .simulation-turn-indicator {
+  background: #10b981;
+  color: white;
+}
+
+.simulation-bubble {
+  border-radius: 1rem;
+  padding: 0.75rem 1rem;
+  max-width: 85%;
+}
+
+.simulation-bubble-user {
+  background: rgba(79, 70, 229, 0.1);
+  border: 1px solid rgba(79, 70, 229, 0.2);
+  margin-left: auto;
+}
+
+.simulation-bubble-agent {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.dark-mode .simulation-bubble-user {
+  background: rgba(79, 70, 229, 0.2);
+  border-color: rgba(79, 70, 229, 0.3);
+}
+
+.dark-mode .simulation-bubble-agent {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+/* Simulation Audio Waveform */
+.simulation-audio {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.dark-mode .simulation-audio {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.simulation-audio-waveform {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+}
+
+.simulation-audio-bar {
+  width: 3px;
+  border-radius: 1.5px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.simulation-audio-playing .simulation-audio-bar {
+  animation: waveform 0.5s ease-in-out infinite;
+}
+
+.simulation-audio-bar:nth-child(1) { animation-delay: 0s; }
+.simulation-audio-bar:nth-child(2) { animation-delay: 0.1s; }
+.simulation-audio-bar:nth-child(3) { animation-delay: 0.2s; }
+.simulation-audio-bar:nth-child(4) { animation-delay: 0.3s; }
+.simulation-audio-bar:nth-child(5) { animation-delay: 0.4s; }
+
+@keyframes waveform {
+  0%, 100% { height: 6px; }
+  50% { height: 20px; }
+}
+
+/* ==========================================================================
+   Context Options Bar
+   ========================================================================== */
+
+.context-options-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.context-option-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid;
+  transition: all 150ms ease;
+  cursor: pointer;
+}
+
+.context-option-pill:hover {
+  transform: scale(1.02);
+}
+
+.context-option-pill:active {
+  transform: scale(0.98);
+}
+
+/* Category Colors - Light Mode */
+.context-option-explore {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.2);
+  color: #2563eb;
+}
+.context-option-explore:hover {
+  background: rgba(59, 130, 246, 0.15);
+}
+
+.context-option-action {
+  background: rgba(99, 102, 241, 0.1);
+  border-color: rgba(99, 102, 241, 0.2);
+  color: #4f46e5;
+}
+.context-option-action:hover {
+  background: rgba(99, 102, 241, 0.15);
+}
+
+.context-option-export {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.2);
+  color: #059669;
+}
+.context-option-export:hover {
+  background: rgba(16, 185, 129, 0.15);
+}
+
+.context-option-analyze {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.2);
+  color: #d97706;
+}
+.context-option-analyze:hover {
+  background: rgba(245, 158, 11, 0.15);
+}
+
+.context-option-navigate {
+  background: rgba(139, 92, 246, 0.1);
+  border-color: rgba(139, 92, 246, 0.2);
+  color: #7c3aed;
+}
+.context-option-navigate:hover {
+  background: rgba(139, 92, 246, 0.15);
+}
+
+/* Dark Mode Context Options */
+.dark-mode .context-option-explore {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #93c5fd;
+}
+
+.dark-mode .context-option-action {
+  background: rgba(99, 102, 241, 0.2);
+  border-color: rgba(99, 102, 241, 0.3);
+  color: #a5b4fc;
+}
+
+.dark-mode .context-option-export {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #6ee7b7;
+}
+
+.dark-mode .context-option-analyze {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #fcd34d;
+}
+
+.dark-mode .context-option-navigate {
+  background: rgba(139, 92, 246, 0.2);
+  border-color: rgba(139, 92, 246, 0.3);
+  color: #c4b5fd;
+}
+
+/* ==========================================================================
+   Starter Question Tiles
+   ========================================================================== */
+
+.starter-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.starter-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid;
+  transition: all 200ms ease;
+  cursor: pointer;
+  text-align: left;
+}
+
+.starter-tile:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.starter-tile:active {
+  transform: scale(0.98);
+}
+
+.starter-tile-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.starter-tile-label {
+  font-weight: 700;
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.starter-tile-desc {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  line-height: 1.4;
+}
