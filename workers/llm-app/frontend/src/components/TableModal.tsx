@@ -34,65 +34,57 @@ function makeUniqueHeaderKeys(header: string[]): string[] {
   });
 }
 
-function computeEffectiveAlign(block: MarkdownBlockTable): Array<'left' | 'center' | 'right'> {
-  const looksLikeConversationId = (s: string) => /^conv_[a-z0-9]{10,}$/i.test(s.trim());
-  const looksLikeIsoishDate = (s: string) => {
-    const t = s.trim();
-    if (!t) return false;
-    // ISO-like: 2025-12-14 or 2025-12-14T12:34:56Z
-    if (/^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?(?:\.\d{1,6})?)?(?:Z| UTC)?$/i.test(t)) return true;
-    // Human-ish: Dec. 12th 2025 at 2:54 PM EST
-    if (/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?\s+\d{1,2}(?:st|nd|rd|th)?\s+\d{4}\b/i.test(t)) return true;
-    return false;
+function computeEffectiveAlign(block: MarkdownBlockTable): Array<'left' | 'right'> {
+  // Requirement:
+  // - First column: always left
+  // - Any other column: right if numeric, otherwise left
+  const width = block.header.length;
+
+  const looksNumeric = (raw: string): boolean => {
+    let s = String(raw ?? '').trim();
+    if (!s) return false;
+
+    // Handle "(123.45)" negative accounting style
+    let sign = 1;
+    if (/^\(.*\)$/.test(s)) {
+      sign = -1;
+      s = s.slice(1, -1).trim();
+    }
+
+    // Strip common currency symbols + whitespace
+    s = s.replace(/[$€£¥₹]/g, '').replace(/\s+/g, '');
+
+    // Strip trailing percent
+    const isPercent = s.endsWith('%');
+    if (isPercent) s = s.slice(0, -1);
+
+    // Remove thousands separators (commas)
+    s = s.replace(/,/g, '');
+
+    // If anything other than digits, sign, or dot remains, reject.
+    // Also allow scientific notation like 1e6 / 1.2e-3.
+    if (!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(s)) return false;
+
+    const n = Number(s) * sign;
+    return Number.isFinite(n);
   };
 
-  const width = block.header.length;
-  const out: Array<'left' | 'center' | 'right'> = new Array(width).fill('left');
+  const isNumericColumn = (c: number): boolean => {
+    let nonEmpty = 0;
+    let numeric = 0;
+    for (const row of block.rows) {
+      const v = String(row?.[c] ?? '').trim();
+      if (!v) continue;
+      nonEmpty += 1;
+      if (looksNumeric(v)) numeric += 1;
+    }
+    return nonEmpty > 0 && numeric / nonEmpty >= 0.8;
+  };
 
+  const out: Array<'left' | 'right'> = new Array(width).fill('left');
   for (let c = 0; c < width; c++) {
-    if (c === 0) {
-      out[c] = 'left';
-      continue;
-    }
-
-    const base = block.align[c] || 'left';
-    if (base !== 'left') {
-      out[c] = base;
-      continue;
-    }
-
-    const headerText = String(block.header[c] ?? '').trim();
-    const headerWords = headerText ? headerText.split(/\s+/).filter(Boolean).length : 0;
-    if (headerWords > 0 && headerWords < 4) {
-      out[c] = 'center';
-      continue;
-    }
-
-    const cells = [headerText, ...block.rows.map((r) => (r?.[c] ?? ''))].map((s) => String(s ?? '').trim());
-    let maxChars = 0;
-    let maxWords = 0;
-    let nonEmptyCount = 0;
-    let idLikeCount = 0;
-    let dateLikeCount = 0;
-    for (const s of cells) {
-      if (!s) continue;
-      nonEmptyCount += 1;
-      maxChars = Math.max(maxChars, s.length);
-      maxWords = Math.max(maxWords, s.split(/\s+/).filter(Boolean).length);
-      if (looksLikeConversationId(s)) idLikeCount += 1;
-      if (looksLikeIsoishDate(s)) dateLikeCount += 1;
-    }
-
-    // Center compact columns (except the first), especially IDs/dates.
-    const mostlyIdOrDate = nonEmptyCount > 0 && (idLikeCount + dateLikeCount) / nonEmptyCount >= 0.75;
-    if (mostlyIdOrDate) {
-      out[c] = 'center';
-      continue;
-    }
-
-    out[c] = (maxWords <= 3 && maxChars <= 26) ? 'center' : 'left';
+    out[c] = c === 0 ? 'left' : (isNumericColumn(c) ? 'right' : 'left');
   }
-
   return out;
 }
 

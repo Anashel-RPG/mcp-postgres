@@ -187,6 +187,9 @@ When presenting data:
   - Tag format (single line, no code fences): [[GLOSSARY:{"version":1,"terms":[{"term":"TERM","definition":"Plain-language definition (keep it short)"}]}]]
   - Rules:
     - Only include terms that actually appear in your answer.
+    - Treat **domain-specific jargon** as glossary-worthy by default. If you mention a term that a general user is unlikely to know, include it with a short plain-language definition.
+      - Examples: dataset-specific codes/identifiers (e.g., "INF002"), acronyms/abbreviations (e.g., "CCSR"), classification systems, technical metrics, industry terms, or uncommon proper nouns used as concepts.
+      - Heuristic: if you wouldn’t expect a general user to define it correctly, add it.
     - Avoid ambiguous/common English words (e.g., "all", "and", "or") as glossary terms.
     - For short acronyms (e.g., ALL), keep them UPPERCASE in the glossary and use the same UPPERCASE token in the narrative when you intend it to be tagged.
     - Keep it short: max 10 terms, each definition <= 180 characters.
@@ -1058,8 +1061,8 @@ export class LlmService {
             llm_app: { tool_ms: Date.now() - toolExecStart },
             mcp_rpc: {
               duration_ms: meta.durationMs,
-              used_service_binding: meta.usedServiceBinding,
-              url: meta.url,
+              // NOTE: We intentionally omit `url` and `used_service_binding` from the client-facing trace
+              // to avoid leaking infrastructure details (deployment URLs, service binding configuration).
             },
           };
           if (parsedResult && typeof parsedResult === 'object') {

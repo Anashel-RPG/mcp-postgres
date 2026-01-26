@@ -27,6 +27,15 @@ const SERVICE_VERSION = '1.0.0';
 
 const app = new Hono<{ Bindings: Env }>();
 
+function buildChatSessionDoName(authSessionId: string, conversationId: string): string {
+  // Durable Object names are just strings; we namespace by auth session to prevent
+  // accidental cross-user sharing when a client omits sessionId (previously fell back to "default").
+  // Keep it simple + deterministic.
+  const safeAuth = (authSessionId || 'anon').trim() || 'anon';
+  const safeConv = (conversationId || 'default').trim() || 'default';
+  return `${safeAuth}:${safeConv}`;
+}
+
 function withSecurityHeaders(response: Response): Response {
   const headers = new Headers(response.headers);
 
@@ -423,7 +432,7 @@ const requireAuth = async (c: any, next: () => Promise<void>) => {
     }, 503);
   }
 
-  const { valid } = await validateSession(c.req.raw, c.env, telemetry);
+  const { valid, sessionId } = await validateSession(c.req.raw, c.env, telemetry);
   if (!valid) {
     telemetry.warn('Unauthorized access attempt', { path: c.req.path });
     return c.json({
@@ -432,6 +441,11 @@ const requireAuth = async (c: any, next: () => Promise<void>) => {
     }, 401);
   }
 
+  // Make auth session id available to downstream handlers.
+  // Hono context is typed as `any` here, so `set` is safe.
+  if (sessionId) {
+    try { c.set('authSessionId', sessionId); } catch { /* ignore */ }
+  }
   return next();
 };
 
@@ -452,7 +466,7 @@ app.get('/api/tools', requireAuth, async (c) => {
       durationMs,
       timing: {
         mcpDurationMs: meta.durationMs,
-        usedServiceBinding: meta.usedServiceBinding,
+        // NOTE: `usedServiceBinding` omitted to avoid leaking infrastructure details.
       },
     });
   } catch (error) {
@@ -465,9 +479,11 @@ app.get('/api/tools', requireAuth, async (c) => {
 app.get('/api/chat/messages', requireAuth, async (c) => {
   const telemetry = getTelemetry(c, SERVICE_NAME);
 
-  const sessionId = c.req.query('sessionId') || 'default';
+  const conversationId = c.req.query('sessionId') || 'default';
+  const authSessionId = (typeof c.get === 'function' ? c.get('authSessionId') : undefined) || 'anon';
+  const doName = buildChatSessionDoName(String(authSessionId), String(conversationId));
 
-  const id = c.env.CHAT_SESSION.idFromName(sessionId);
+  const id = c.env.CHAT_SESSION.idFromName(doName);
   const stub = c.env.CHAT_SESSION.get(id);
 
   const response = await stub.fetch('http://internal/messages');
@@ -487,7 +503,7 @@ app.post('/api/chat', requireAuth, async (c) => {
     sessionId?: string;
     uiLanguage?: string;
   };
-  const { message, sessionId = 'default' } = body;
+  const { message, sessionId: conversationId = 'default' } = body;
   const displayMessage = typeof body.displayMessage === 'string' ? body.displayMessage : undefined;
   const hiddenInstructions = typeof body.hiddenInstructions === 'string' ? body.hiddenInstructions : undefined;
   const uiLanguage = typeof body.uiLanguage === 'string' ? body.uiLanguage.trim().toLowerCase() : undefined;
@@ -497,7 +513,9 @@ app.post('/api/chat', requireAuth, async (c) => {
   }
 
   // Get existing messages
-  const chatId = c.env.CHAT_SESSION.idFromName(sessionId);
+  const authSessionId = (typeof c.get === 'function' ? c.get('authSessionId') : undefined) || 'anon';
+  const doName = buildChatSessionDoName(String(authSessionId), String(conversationId));
+  const chatId = c.env.CHAT_SESSION.idFromName(doName);
   const chatStub = c.env.CHAT_SESSION.get(chatId);
 
   const historyResponse = await chatStub.fetch('http://internal/messages');
@@ -520,7 +538,7 @@ app.post('/api/chat', requireAuth, async (c) => {
   });
 
   // Get LLM response
-  telemetry.info('Calling LLM', { sessionId, messageLength: message.length, hasHiddenInstructions: Boolean(hiddenInstructions && hiddenInstructions.trim()) });
+  telemetry.info('Calling LLM', { sessionId: conversationId, messageLength: message.length, hasHiddenInstructions: Boolean(hiddenInstructions && hiddenInstructions.trim()) });
   const llm = new LlmService(c.env, telemetry);
   const llmUserMessage: ChatMessage = { ...persistedUserMessage, content: message };
   const result = await llm.chat([...history.messages, llmUserMessage], { hiddenInstructions });
@@ -552,7 +570,7 @@ app.post('/api/chat', requireAuth, async (c) => {
   return c.json({
     message: assistantMessage,
     messageText: assistantMessage.content,
-    sessionId,
+    sessionId: conversationId,
   });
 });
 
@@ -567,7 +585,7 @@ app.post('/api/chat/stream', requireAuth, async (c) => {
     sessionId?: string;
     uiLanguage?: string;
   };
-  const { message, sessionId = 'default' } = body;
+  const { message, sessionId: conversationId = 'default' } = body;
   const displayMessage = typeof body.displayMessage === 'string' ? body.displayMessage : undefined;
   const hiddenInstructions = typeof body.hiddenInstructions === 'string' ? body.hiddenInstructions : undefined;
   const uiLanguage =
@@ -581,13 +599,15 @@ app.post('/api/chat/stream', requireAuth, async (c) => {
   }
 
   telemetry.info('Starting chat stream', {
-    sessionId,
+    sessionId: conversationId,
     messageLength: message.length,
     hasHiddenInstructions: Boolean(hiddenInstructions && hiddenInstructions.trim()),
   });
 
   // Get existing messages
-  const chatId = c.env.CHAT_SESSION.idFromName(sessionId);
+  const authSessionId = (typeof c.get === 'function' ? c.get('authSessionId') : undefined) || 'anon';
+  const doName = buildChatSessionDoName(String(authSessionId), String(conversationId));
+  const chatId = c.env.CHAT_SESSION.idFromName(doName);
   const chatStub = c.env.CHAT_SESSION.get(chatId);
 
   const historyResponse = await chatStub.fetch('http://internal/messages');
@@ -616,7 +636,7 @@ app.post('/api/chat/stream', requireAuth, async (c) => {
 
   // Stream LLM response
   const llm = new LlmService(c.env, telemetry);
-  const generator = llm.streamChat(messagesToSend, sessionId, { hiddenInstructions, uiLanguage: normalizedUiLanguage });
+  const generator = llm.streamChat(messagesToSend, conversationId, { hiddenInstructions, uiLanguage: normalizedUiLanguage });
 
   // Wrap generator to save message on completion
   async function* wrappedGenerator() {
@@ -688,7 +708,7 @@ app.post('/api/chat/stream', requireAuth, async (c) => {
         }
       }
     } catch (error) {
-      telemetry.error('Chat stream failed', error, { sessionId });
+      telemetry.error('Chat stream failed', error, { sessionId: conversationId });
       yield { type: 'trace' as const, phase: 'llm_error' as const, at: new Date().toISOString() };
       yield {
         type: 'error' as const,
@@ -705,15 +725,17 @@ app.post('/api/chat/stream', requireAuth, async (c) => {
 app.delete('/api/chat/messages', requireAuth, async (c) => {
   const telemetry = getTelemetry(c, SERVICE_NAME);
 
-  const sessionId = c.req.query('sessionId') || 'default';
-  const id = c.env.CHAT_SESSION.idFromName(sessionId);
+  const conversationId = c.req.query('sessionId') || 'default';
+  const authSessionId = (typeof c.get === 'function' ? c.get('authSessionId') : undefined) || 'anon';
+  const doName = buildChatSessionDoName(String(authSessionId), String(conversationId));
+  const id = c.env.CHAT_SESSION.idFromName(doName);
   const stub = c.env.CHAT_SESSION.get(id);
 
   await stub.fetch('http://internal/messages', {
     method: 'DELETE',
   });
 
-  telemetry.info('Chat history cleared', { sessionId });
+  telemetry.info('Chat history cleared', { sessionId: conversationId });
   return c.json({ success: true });
 });
 
@@ -743,8 +765,8 @@ app.post('/api/tools/execute', requireAuth, async (c) => {
             llm_app: { tool_ms: durationMs },
             mcp_rpc: {
               duration_ms: meta.durationMs,
-              used_service_binding: meta.usedServiceBinding,
-              url: meta.url,
+              // NOTE: We intentionally omit `url` and `used_service_binding` from the client-facing trace
+              // to avoid leaking infrastructure details (deployment URLs, service binding configuration).
             },
           },
         }
@@ -756,7 +778,7 @@ app.post('/api/tools/execute', requireAuth, async (c) => {
       durationMs,
       timing: {
         mcpDurationMs: meta.durationMs,
-        usedServiceBinding: meta.usedServiceBinding,
+        // NOTE: `usedServiceBinding` omitted to avoid leaking infrastructure details.
       },
     }, success ? 200 : 500);
   } catch (error) {

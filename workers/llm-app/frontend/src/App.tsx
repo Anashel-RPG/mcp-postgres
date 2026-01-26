@@ -356,14 +356,34 @@ function AppContent({
   const [conversations, setConversations] = useState<ReturnType<typeof loadStoredConversations>>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const persistTimerRef = useRef<number | null>(null);
+  const didHydrateInitialConversationRef = useRef(false);
 
   useEffect(() => {
     const stored = loadStoredConversations();
     setConversations(stored);
     const storedActiveId = loadActiveConversationId();
     const stillExists = storedActiveId && stored.some((c) => c.id === storedActiveId);
-    if (stillExists) setActiveConversationId(storedActiveId);
-    else if (stored.length > 0) setActiveConversationId(stored[0].id);
+
+    // IMPORTANT: On first load we may have a selected conversation in the sidebar,
+    // but `useChat` state is still a "draft" (often restored from localStorage).
+    // If we don't hydrate immediately, the UI shows the welcome CTA; clicking it would
+    // send into whatever draft/previous sessionId is loaded, effectively "continuing"
+    // the prior conversation.
+    const initialId =
+      stillExists ? storedActiveId : (stored.length > 0 ? stored[0].id : null);
+    if (initialId) {
+      setActiveConversationId(initialId);
+      const c = stored.find((x) => x.id === initialId);
+      if (c && !didHydrateInitialConversationRef.current) {
+        didHydrateInitialConversationRef.current = true;
+        hydrateConversation({
+          sessionId: c.sessionId ?? null,
+          guid: null,
+          messages: toRuntimeMessages(c.messages || []),
+          debug: { caller: 'App:init_hydrate' },
+        });
+      }
+    }
   }, []);
 
   useEffect(() => {
