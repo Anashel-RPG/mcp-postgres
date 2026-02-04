@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc:*)",
+      "Bash(npx wrangler deploy:*)",
+      "mcp__bc52c6ba-1531-4f15-97c5-4b480a381510__search_deals",
+      "mcp__bc52c6ba-1531-4f15-97c5-4b480a381510__search_companies"
+    ]
+  }
+}

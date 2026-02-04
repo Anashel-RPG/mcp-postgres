@@ -1,4 +1,5 @@
-// MCP Types
+// ============ MCP Types ============
+
 export interface JsonRpcRequest {
   jsonrpc: '2.0';
   // Some clients (including Cursor probes) may omit `id` even for non-notification calls.
@@ -143,6 +144,87 @@ export interface SourceInfo {
   };
 }
 
+// ============ OAuth Types ============
+
+/**
+ * OAuth 2.0 Authorization Server Metadata (RFC 8414)
+ */
+export interface OAuthAuthorizationServerMetadata {
+  issuer: string;
+  authorization_endpoint: string;
+  token_endpoint: string;
+  token_endpoint_auth_methods_supported: string[];
+  response_types_supported: string[];
+  grant_types_supported: string[];
+  scopes_supported?: string[];
+  service_documentation?: string;
+}
+
+/**
+ * OAuth 2.0 Protected Resource Metadata (RFC 9728)
+ */
+export interface OAuthProtectedResourceMetadata {
+  resource: string;
+  authorization_servers: string[];
+  scopes_supported?: string[];
+  bearer_methods_supported?: string[];
+}
+
+/**
+ * OAuth token request body
+ */
+export interface OAuthTokenRequest {
+  grant_type: string;
+  client_id?: string;
+  client_secret?: string;
+  code?: string;
+  redirect_uri?: string;
+}
+
+/**
+ * OAuth token response
+ */
+export interface OAuthTokenResponse {
+  access_token: string;
+  token_type: string;
+  expires_in?: number;
+  scope?: string;
+}
+
+// ============ SSE Session Types ============
+
+/**
+ * SSE session state stored in Durable Object
+ */
+export interface MCPSessionState {
+  id: string;
+  createdAt: number;
+  lastActivityAt: number;
+  /** Pending JSON-RPC responses to send via SSE */
+  pendingMessages: JsonRpcResponse[];
+  /** Whether the SSE connection is active */
+  connected: boolean;
+}
+
+/**
+ * SSE event types for MCP transport
+ */
+export type MCPSSEEventType =
+  | 'endpoint'      // Initial event with message endpoint URL
+  | 'message'       // JSON-RPC response
+  | 'ping'          // Keep-alive
+  | 'error';        // Error notification
+
+/**
+ * SSE event structure
+ */
+export interface MCPSSEEvent {
+  type: MCPSSEEventType;
+  data: unknown;
+}
+
+// ============ Environment bindings ============
+
 // Environment bindings
 export interface Env {
   HYPERDRIVE?: Hyperdrive;
@@ -173,6 +255,15 @@ export interface Env {
    * Postgres client connection acquisition timeout (milliseconds).
    */
   PG_CONNECT_TIMEOUT_MS?: string;
+
+  // ============ OAuth Configuration ============
+
+  /**
+   * OAuth issuer URL (your server's base URL).
+   * Example: "https://mcp.anashel.com"
+   */
+  OAUTH_ISSUER?: string;
+
   /**
    * If the global pg Pool has been idle longer than this, proactively reset it before queries.
    * This avoids "first query after idle hangs until read-timeout" on stale Hyperdrive/proxy sockets.

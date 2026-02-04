@@ -58,6 +58,11 @@ CORS_ALLOW_LOCALHOST = "false"
 # Debug endpoints (off by default; enable only in dev/staging)
 ENABLE_DEBUG_ENDPOINTS = "false"
 
+# OAuth configuration for Claude Connector
+# Set this to your server's public URL
+# If not set, the server will use the request origin
+OAUTH_ISSUER = ""
+
 # Allowlisted schema.table sources (comma-separated).
 # - Example: "public.orders,public.customers,analytics.events"
 # - If empty, ALL sources are allowed (development-friendly).

@@ -13,7 +13,11 @@ import {
   createDurableObjectCheck,
 } from '@shared/telemetry/health';
 
-// Export Durable Object
+// Import routes
+import { oauthRoutes } from './routes/oauth';
+import { sseRoutes } from './routes/sse';
+
+// Export Durable Objects
 export { DatasetStore };
 
 // Service configuration
@@ -53,7 +57,7 @@ app.use('*', cors({
     return null;
   },
   allowMethods: ['GET', 'POST', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'Authorization', 'X-API-Key', 'X-MCP-API-Key', 'X-User-Id', 'X-Tenant-Id'],
+  allowHeaders: ['Content-Type', 'Authorization', 'X-API-Key', 'X-MCP-API-Key', 'mcp_api_key', 'X-User-Id', 'X-Tenant-Id'],
   exposeHeaders: ['X-CF-Ray'],
   maxAge: 86400,
 }));
@@ -63,6 +67,29 @@ app.use('*', telemetryMiddleware({
   service: SERVICE_NAME,
   version: SERVICE_VERSION,
 }));
+
+// ============ OAuth Routes (for Claude Connector) ============
+// These are mounted first so /.well-known/* routes are handled
+app.route('/', oauthRoutes);
+
+// ============ SSE Routes (for ElevenLabs and Claude Connector) ============
+app.route('/', sseRoutes);
+
+// ============ Root Endpoint (public) ============
+
+app.get('/', (c) => {
+  return c.json({
+    service: SERVICE_NAME,
+    version: SERVICE_VERSION,
+    status: 'ok',
+    endpoints: {
+      health: '/health',
+      version: '/version',
+      rpc: '/rpc',
+      sse: '/sse',
+    },
+  });
+});
 
 // ============ Health Check ============
 
@@ -130,6 +157,15 @@ app.get('/version', (c) => {
     service: SERVICE_NAME,
     version: SERVICE_VERSION,
     protocol: 'mcp-1.0',
+    transports: {
+      'json-rpc': { endpoint: '/rpc', method: 'POST' },
+      'sse': { endpoint: '/sse', method: 'GET' },
+    },
+    oauth: {
+      discovery: '/.well-known/oauth-authorization-server',
+      authorize: '/authorize',
+      token: '/oauth/token',
+    },
   });
 });
 
@@ -200,11 +236,15 @@ app.get('/rpc', (c) => {
     version: SERVICE_VERSION,
     protocol: 'mcp-1.0',
     ok: true,
-    message: 'MCP JSON-RPC is served via POST /rpc. This GET endpoint is a compatibility probe response.',
+    message: 'MCP JSON-RPC is served via POST /rpc. SSE transport available at GET /sse.',
     endpoints: {
       health: { method: 'GET', path: '/health' },
       tools: { method: 'GET', path: '/tools' },
       rpc: { method: 'POST', path: '/rpc' },
+      sse: { method: 'GET', path: '/sse' },
+    },
+    oauth: {
+      discovery: '/.well-known/oauth-authorization-server',
     },
   });
 });

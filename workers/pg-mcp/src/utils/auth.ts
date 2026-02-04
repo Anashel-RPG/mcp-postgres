@@ -3,7 +3,7 @@ import type { Env, ApiKeyScope } from '../types';
 /**
  * Timing-safe string comparison to prevent timing attacks
  */
-function timingSafeEqual(a: string, b: string): boolean {
+export function timingSafeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) {
     // Still do the comparison to maintain constant time
     let result = 0;
@@ -22,15 +22,24 @@ function timingSafeEqual(a: string, b: string): boolean {
 
 /**
  * Extract API key from request headers
+ * Supports multiple header formats for compatibility with different clients:
+ * - X-MCP-API-Key (preferred)
+ * - X-API-Key (common)
+ * - mcp_api_key (ElevenLabs legacy)
+ * - Authorization: Bearer <token>
  */
 export function extractApiKey(request: Request): string | null {
-  // Check X-MCP-API-Key header first
+  // Check X-MCP-API-Key header first (preferred)
   const mcpKey = request.headers.get('X-MCP-API-Key');
   if (mcpKey) return mcpKey;
 
-  // Check X-API-Key header
+  // Check X-API-Key header (common)
   const apiKey = request.headers.get('X-API-Key');
   if (apiKey) return apiKey;
+
+  // Check mcp_api_key header (ElevenLabs legacy format)
+  const elevenLabsKey = request.headers.get('mcp_api_key');
+  if (elevenLabsKey) return elevenLabsKey;
 
   // Check Authorization Bearer token
   const auth = request.headers.get('Authorization');
